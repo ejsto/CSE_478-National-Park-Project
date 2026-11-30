@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>National Park Visitation Trends</title>
+
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <link rel="stylesheet" href="visitation.css">
+</head>
+<body>
+
+    <header>
+        <h1>The Growing Popularity of America's National Parks</h1>
+        <p>Exploring historical and seasonal visitation trends.</p>
+    </header>
+
+    <main>
+        <section class="chart-section">
+            <h2>National Park Visitation Over Time</h2>
+            <p>Compare annual recreation visits across national parks.</p>
+
+            <div id="line-chart-controls"></div>
+            <div id="line-chart"></div>
+        </section>
+
+        <section class="chart-section">
+            <h2>Seasonal Visitation Patterns</h2>
+            <p>Explore how national park visitation varies throughout the year.</p>
+
+            <div id="heatmap-controls"></div>
+            <div id="heatmap"></div>
+        </section>
+    </main>
+
+    <script src="lineChart.js"></script>
+    <script src="heatmap.js"></script>
+
+</body>
+</html>

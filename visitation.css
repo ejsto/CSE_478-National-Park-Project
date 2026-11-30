@@ -1,0 +1,237 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f5f5ef;
+    color: #29332d;
+}
+
+header {
+    background-color: #244734;
+    color: white;
+    padding: 32px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0 0 12px;
+}
+
+main {
+    max-width: 1200px;
+    margin: 32px auto;
+    padding: 0 24px;
+}
+
+.chart-section {
+    background-color: white;
+    border: 1px solid #e0e5df;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    overflow-x: auto;
+}
+
+.chart-section h2 {
+    color: #244734;
+    margin-top: 0;
+}
+
+#line-chart-controls,
+#heatmap-controls {
+    margin: 20px 0;
+}
+
+svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+select, button {
+    padding: 8px 12px;
+    border: 1px solid #cbd5cb;
+    border-radius: 6px;
+    background-color: white;
+    font-size: 14px;
+}
+
+.tooltip {
+    position: absolute;
+    background-color: #29332d;
+    color: white;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    pointer-events: none;
+    opacity: 0;
+}
+
+/* line chart styling*/
+
+.control-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.control-row label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #244734;
+}
+
+.control-row button {
+    cursor: pointer;
+    background-color: #244734;
+    color: white;
+    border: none;
+    transition: background-color 0.2s;
+}
+
+.control-row button:hover {
+    background-color: #41634c;
+}
+
+.chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid #dce3da;
+    border-radius: 20px;
+    background-color: #f5f5ef;
+}
+
+.legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.legend-name {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #29332d;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.remove-park {
+    padding: 0 3px;
+    border: none;
+    background: transparent;
+    font-size: 18px;
+    color: #68756b;
+    cursor: pointer;
+}
+
+.remove-park:hover {
+    color: #b34b4b;
+}
+
+.axis-label {
+    font-size: 13px;
+    font-weight: 600;
+    fill: #29332d;
+}
+
+.gridlines line {
+    stroke: #e5e9e4;
+    stroke-dasharray: 3, 3;
+}
+
+.gridlines path {
+    display: none;
+}
+
+.tick text {
+    font-size: 12px;
+    fill: #68756b;
+}
+
+.domain {
+    stroke: #a9b5aa;
+}
+
+.data-point {
+    cursor: pointer;
+}
+
+.tooltip {
+    z-index: 1000;
+    line-height: 1.6;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* heatmap styling */
+
+.heatmap-cell {
+    cursor: pointer;
+    transition: stroke 0.15s;
+}
+
+.heatmap-axis .domain {
+    display: none;
+}
+
+.heatmap-axis text {
+    font-size: 12px;
+    fill: #29332d;
+}
+
+.heatmap-legend {
+    margin: 20px 0 10px;
+}
+
+.heatmap-legend-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #244734;
+    margin-bottom: 10px;
+}
+
+.missing-data-key {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #68756b;
+    margin-top: 8px;
+}
+
+.missing-data-swatch {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    background-color: #e5e5e5;
+}
+
+.heatmap-note {
+    font-size: 12px;
+    color: #68756b;
+    margin-top: 10px;
+}
+
+#heatmap {
+    overflow-x: auto;
+}
+
+#heatmap > svg {
+    min-width: 700px;
+}
