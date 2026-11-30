@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172c25">
+  <title>Park Pulse — A living map of America's wild places</title>
+  <meta name="description" content="Explore national park visitation from 1979 to 2025 with an interactive map, annual attendance chart, and seasonal heatmap.">
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1d2b24;
+      --muted: #788078;
+      --forest: #172c25;
+      --forest-soft: #244238;
+      --paper: #f5f3ed;
+      --white: #fffefa;
+      --line: #e8e5dc;
+      --gold: #d7a63d;
+      --green: #567d60;
+      --serif: Georgia, "Times New Roman", serif;
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .masthead {
+      height: 74px;
+      padding: 0 max(5.5vw, 24px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--forest);
+      color: #f8f6ec;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+    .brand-mark {
+      width: 35px; height: 35px; display: grid; place-items: center;
+      border: 1px solid #7d9783; border-radius: 50%; color: #e6c16c;
+      font-family: var(--serif); font-size: 19px;
+    }
+    .brand-name { font: 20px var(--serif); letter-spacing: .02em; }
+    .nav-note { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #bdc9bc; }
+
+    main { max-width: 1440px; margin: 0 auto; padding: 0 42px 64px; }
+    .intro { padding: 49px 0 28px; display: flex; justify-content: space-between; align-items: end; gap: 32px; }
+    .eyebrow { margin: 0 0 12px; color: #75826f; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; }
+    h1 { max-width: 720px; margin: 0; font: 400 clamp(38px, 5vw, 62px)/1.02 var(--serif); letter-spacing: -.045em; }
+    h1 em { color: #63836a; font-weight: 400; }
+    .intro-copy { max-width: 320px; margin: 0 2px 5px 0; color: #727970; font: 15px/1.65 var(--serif); }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(290px, .82fr); gap: 18px; align-items: stretch; }
+    .map-card, .insights-card { min-width: 0; overflow: hidden; border: 1px solid #e8e4da; border-radius: 7px; background: var(--white); box-shadow: 0 8px 26px #25382a0b; }
+    .map-card { display: flex; flex-direction: column; }
+    .map-topline { min-height: 65px; padding: 0 21px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); }
+    .map-heading { display: flex; align-items: center; gap: 10px; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #71956e; box-shadow: 0 0 0 4px #71956e20; }
+    .map-heading strong { font: 16px var(--serif); }
+    .map-heading span { color: var(--muted); font-size: 11px; }
+    .map-total { color: #798078; font-size: 11px; white-space: nowrap; }
+    .map-total strong { color: #344a39; font-size: 13px; font-weight: 600; }
+    #map { width: 100%; height: 428px; background: #e7e9df; }
+    .map-legend {
+      position: absolute; z-index: 500; bottom: 17px; left: 17px; padding: 11px 13px;
+      border: 1px solid #e9e7dd; border-radius: 4px; background: #fffefaed; color: #6a7169;
+      font-size: 10px; box-shadow: 0 2px 10px #172c2512;
+    }
+    .legend-title { margin-bottom: 8px; color: #4a544b; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+    .legend-scale { display: flex; align-items: end; gap: 10px; }
+    .legend-bubble { display: inline-block; flex: none; border: 1.5px solid #b6843b; border-radius: 50%; }
+    .legend-bubble.small { width: 8px; height: 8px; }
+    .legend-bubble.medium { width: 15px; height: 15px; }
+    .legend-bubble.large { width: 23px; height: 23px; }
+    .map-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 19px; color: #858980; font-size: 10px; }
+    .map-footer a { color: #66806b; text-decoration: none; }
+    .map-footer a:hover { text-decoration: underline; }
+    .leaflet-container { font-family: "Segoe UI", sans-serif; }
+    .leaflet-control-attribution { font-size: 9px !important; }
+    .leaflet-popup-content-wrapper { border-radius: 5px; }
+    .popup-name { margin-bottom: 4px; font: 16px var(--serif); color: var(--ink); }
+    .popup-value { color: #5d675e; font-size: 12px; }
+    .insights-card { padding: 22px 23px 17px; }
+    .insight-kicker { margin: 0 0 7px; color: #8a8c7c; font-size: 9px; letter-spacing: .17em; text-transform: uppercase; }
+    .year-label { margin: 0; font: 43px/.98 var(--serif); letter-spacing: -.045em; }
+    .year-subtitle { margin: 8px 0 19px; color: #81857c; font-size: 11px; }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 13px 0 17px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .stat-label { margin-bottom: 5px; color: #858980; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+    .stat-value { color: #344a39; font: 21px var(--serif); }
+    .stat-change { color: #747d70; font-size: 10px; }
+    .ranking-head { margin: 18px 0 7px; display: flex; justify-content: space-between; align-items: baseline; }
+    .ranking-head h2 { margin: 0; font: 18px var(--serif); }
+    .ranking-head span { color: #909188; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+    .ranking { list-style: none; margin: 0; padding: 0; }
+    .ranking-item {
+      width: 100%; min-height: 39px; padding: 6px 0; display: grid; grid-template-columns: 21px minmax(0,1fr) auto;
+      align-items: center; gap: 8px; border: 0; border-top: 1px solid #f0eee7; background: transparent; text-align: left;
+    }
+    .ranking-item:hover .rank-name { color: #658269; }
+    .rank-number { color: #aaa99d; font: 12px var(--serif); }
+    .rank-name { overflow: hidden; color: #414a42; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .rank-visits { color: #7e8379; font-size: 10px; white-space: nowrap; }
+    .selection { margin-top: 12px; padding: 12px 13px; border-radius: 4px; background: #f3f4ed; }
+    .selection-label { margin-bottom: 5px; color: #8a8d7e; font-size: 9px; letter-spacing: .13em; text-transform: uppercase; }
+    .selection-title { font: 17px var(--serif); }
+    .selection-detail { margin-top: 4px; color: #758073; font-size: 10px; }
+    .timeline { margin-top: 18px; padding: 20px 24px 18px; border: 1px solid #e8e4da; border-radius: 7px; background: var(--white); box-shadow: 0 8px 26px #25382a0b; }
+    .timeline-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .timeline-title { margin: 0; font: 21px var(--serif); }
+    .timeline-hint { color: #909188; font-size: 10px; }
+    .slider-wrap { position: relative; margin: 21px 2px 8px; }
+    input[type="range"] { width: 100%; height: 4px; margin: 0; appearance: none; border-radius: 5px; background: linear-gradient(to right, #55785b 0%, #55785b var(--progress,100%), #e6e5dc var(--progress,100%), #e6e5dc 100%); cursor: pointer; }
+    input[type="range"]::-webkit-slider-thumb { width: 17px; height: 17px; appearance: none; border: 3px solid #fffefa; border-radius: 50%; background: #55785b; box-shadow: 0 0 0 1px #55785b; }
+    input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 3px solid #fffefa; border-radius: 50%; background: #55785b; box-shadow: 0 0 0 1px #55785b; }
+    .year-ticks { display: flex; justify-content: space-between; margin-top: 9px; color: #999b91; font-size: 9px; }
+    .timeline-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+    .play-button { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border: 1px solid #dfe3d8; border-radius: 3px; background: #fffefa; color: #4b684e; font-size: 10px; }
+    .play-button:hover { border-color: #9faf9c; background: #f7f8f3; }
+    .play-icon { font-size: 11px; }
+    .range-note { color: #94968d; font-size: 9px; }
+    .trend-card { margin-top: 18px; padding: 21px 24px 16px; border: 1px solid #e8e4da; border-radius: 7px; background: var(--white); box-shadow: 0 8px 26px #25382a0b; }
+    .trend-header { display: flex; justify-content: space-between; align-items: end; gap: 16px; }
+    .trend-title { margin: 0; font: 23px var(--serif); }
+    .trend-description { margin: 6px 0 0; color: #858980; font-size: 10px; line-height: 1.5; }
+    .trend-controls { display: flex; align-items: center; gap: 12px; }
+    .trend-summary { color: #526b55; font: 13px var(--serif); white-space: nowrap; }
+    .park-picker { position: relative; flex: none; }
+    .park-picker summary { padding: 8px 10px; border: 1px solid #dfe3d8; border-radius: 3px; background: #fffefa; color: #4b684e; cursor: pointer; font-size: 10px; list-style: none; white-space: nowrap; }
+    .park-picker summary::-webkit-details-marker { display: none; }
+    .park-picker summary::after { content: "⌄"; margin-left: 9px; }
+    .park-picker-panel { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; width: 270px; padding: 12px; border: 1px solid #e4e1d8; border-radius: 4px; background: var(--white); box-shadow: 0 8px 24px #172c251c; }
+    .park-search { display: block; margin-bottom: 8px; }
+    .park-search input { width: 100%; padding: 7px 8px; border: 1px solid #e5e2d9; border-radius: 3px; font-size: 11px; }
+    .park-options { max-height: 230px; overflow-y: auto; }
+    .park-option { display: flex; align-items: center; gap: 8px; padding: 5px 2px; color: #4d554c; font-size: 11px; cursor: pointer; }
+    .park-option input { accent-color: #55785b; }
+    .attendance-chart { display: block; width: 100%; height: auto; margin-top: 10px; overflow: visible; }
+    .chart-gridline { stroke: #eceae2; stroke-width: 1; }
+    .chart-axis-label { fill: #858980; font: 10px "Segoe UI", sans-serif; }
+    .chart-empty-message { fill: #858980; font: 12px "Segoe UI", sans-serif; }
+    .chart-park-line { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .chart-current-point { stroke: #fffefa; stroke-width: 2; cursor: pointer; }
+    .chart-current-point:hover, .chart-current-point:focus { stroke: #d7a63d; stroke-width: 3; outline: none; }
+    .chart-selected-year { stroke: #55785b; stroke-width: 1; stroke-dasharray: 4 4; pointer-events: none; }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+    .chart-legend-item { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border: 1px solid #eeece4; border-radius: 3px; color: #5f665c; font-size: 9px; }
+    .chart-legend-line { width: 15px; height: 2px; flex: none; }
+    .chart-legend-remove { margin-left: 2px; border: 0; background: transparent; color: #92958b; font-size: 12px; line-height: 1; }
+    .heatmap-card { margin-top: 18px; overflow: hidden; border: 1px solid #e8e4da; border-radius: 7px; background: var(--white); box-shadow: 0 8px 26px #25382a0b; }
+    .heatmap-header { padding: 21px 24px 16px; display: flex; justify-content: space-between; align-items: end; gap: 20px; }
+    .heatmap-eyebrow { margin: 0 0 7px; color: #75826f; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; }
+    .heatmap-title { margin: 0; font: 26px var(--serif); }
+    .heatmap-description { max-width: 600px; margin: 7px 0 0; color: #7e8379; font-size: 11px; line-height: 1.5; }
+    .heatmap-year-control { display: grid; gap: 5px; flex: none; color: #7d8277; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+    .heatmap-year-control select { min-width: 112px; padding: 8px 28px 8px 10px; border: 1px solid #dfe3d8; border-radius: 3px; background: #fffefa; color: #344a39; font-size: 13px; letter-spacing: normal; }
+    .heatmap-key { padding: 10px 24px; display: flex; align-items: center; gap: 7px; border-top: 1px solid #f0eee7; border-bottom: 1px solid #e8e5dc; color: #858980; font-size: 9px; }
+    .heatmap-key span:first-child { margin-right: 2px; }
+    .heatmap-swatch { width: 18px; height: 11px; border-radius: 2px; }
+    .heatmap-key-note { margin-left: auto; }
+    .heatmap-scroll { max-height: 620px; overflow: auto; }
+    .heatmap-table { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+    .heatmap-table th, .heatmap-table td { height: 34px; padding: 4px 5px; border-bottom: 1px solid #efede6; text-align: center; }
+    .heatmap-table thead th { position: sticky; top: 0; z-index: 2; background: #f8f7f2; color: #73796f; font-size: 9px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+    .heatmap-table .park-column { position: sticky; left: 0; z-index: 1; width: 205px; padding-left: 18px; background: var(--white); text-align: left; }
+    .heatmap-table thead .park-column { z-index: 3; background: #f8f7f2; }
+    .heatmap-table .total-column { width: 85px; padding-right: 18px; text-align: right; }
+    .heatmap-table tbody th { color: #414a42; font-size: 10px; font-weight: 500; }
+    .heatmap-cell { min-width: 28px; }
+    .heatmap-cell.no-data { color: #b6b5ab; font-size: 10px; }
+    .heatmap-table tbody tr:hover .park-column { background: #f7f8f3; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .story-note { margin: 32px 3px 0; padding-top: 19px; border-top: 1px solid #e4e1d8; display: flex; justify-content: space-between; gap: 30px; color: #878b80; font: 12px/1.6 var(--serif); }
+    .story-note strong { color: #475b49; font-weight: 400; }
+    .story-note span:last-child { white-space: nowrap; font: 10px/1.6 "Segoe UI", sans-serif; }
+    .error-message { margin: 22px; color: #854c3b; font-size: 13px; line-height: 1.5; }
+    .error-message a { color: inherit; }
+
+    @media (max-width: 900px) {
+      main { padding: 0 24px 45px; }
+      .workspace { grid-template-columns: minmax(0, 1fr) minmax(270px, .78fr); gap: 12px; }
+      #map { height: 390px; }
+      .insights-card { padding: 19px 17px 15px; }
+    }
+    @media (max-width: 700px) {
+      .masthead { height: 64px; padding: 0 20px; }
+      .nav-note { font-size: 9px; }
+      main { padding: 0 15px 34px; }
+      .intro { padding: 35px 2px 22px; display: block; }
+      h1 { font-size: clamp(42px, 11vw, 58px); }
+      .intro-copy { margin-top: 15px; max-width: 390px; font-size: 14px; }
+      .workspace { grid-template-columns: 1fr; }
+      #map { height: min(105vw, 420px); min-height: 310px; }
+      .insights-card { padding: 20px 21px 16px; }
+      .timeline { padding: 17px 17px 15px; }
+      .timeline-title { font-size: 19px; }
+      .timeline-hint { max-width: 130px; text-align: right; line-height: 1.4; }
+      .timeline-actions { align-items: flex-start; gap: 12px; }
+      .range-note { max-width: 155px; text-align: right; line-height: 1.4; }
+      .trend-card { padding: 17px 15px 13px; }
+      .trend-title { font-size: 20px; }
+      .trend-summary { font-size: 12px; }
+      .trend-header { align-items: flex-start; flex-direction: column; }
+      .trend-controls { width: 100%; justify-content: space-between; }
+      .park-picker-panel { right: 0; width: min(270px, calc(100vw - 56px)); }
+      .heatmap-header { padding: 18px 17px 14px; align-items: flex-start; gap: 12px; }
+      .heatmap-title { font-size: 22px; }
+      .heatmap-year-control select { min-width: 92px; }
+      .heatmap-key { padding: 9px 17px; flex-wrap: wrap; }
+      .heatmap-key-note { flex-basis: 100%; margin-left: 0; }
+      .story-note { display: block; }
+      .story-note span:last-child { display: block; margin-top: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="#" aria-label="Park Pulse home">
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <span class="brand-name">Park Pulse</span>
+    </a>
+    <span class="nav-note">A story of America's wild places</span>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">The changing rhythm of our parks · 1979—2025</p>
+        <h1 id="page-title">A nation in motion.<br><em>Wild places, changing times.</em></h1>
+      </div>
+      <p class="intro-copy">Every circle holds a story. Follow the years to see how visits to America's national parks have ebbed, surged, and found their way back.</p>
+    </section>
+
+    <section class="workspace" aria-label="Explore park visitation">
+      <div class="map-card">
+        <div class="map-topline">
+          <div class="map-heading"><span class="live-dot" aria-hidden="true"></span><strong>Across the map</strong><span>U.S. national parks</span></div>
+          <div class="map-total">All parks · <strong id="total-visits">Loading…</strong></div>
+        </div>
+        <div id="map" role="application" aria-label="Interactive map of national park attendance">
+          <div class="error-message" id="loading-message">Gathering park stories…</div>
+        </div>
+        <div class="map-footer">
+          <span>Circle size reflects annual recreation visits</span>
+          <span>Drag to explore · scroll to zoom</span>
+        </div>
+      </div>
+
+      <aside class="insights-card" aria-label="Attendance highlights">
+        <p class="insight-kicker">The year in focus</p>
+        <h2 class="year-label" id="focus-year">—</h2>
+        <p class="year-subtitle" id="year-subtitle">Annual recreation visits across reporting parks</p>
+        <div class="stat-grid">
+          <div>
+            <div class="stat-label">Total visits</div>
+            <div class="stat-value" id="stat-total">—</div>
+          </div>
+          <div>
+            <div class="stat-label">Since last year</div>
+            <div class="stat-value" id="stat-change">—</div>
+            <div class="stat-change" id="change-caption">across reporting parks</div>
+          </div>
+        </div>
+        <div class="ranking-head"><h2>Most visited</h2><span id="ranking-year">Top five</span></div>
+        <ol class="ranking" id="ranking" aria-label="Most visited parks"></ol>
+        <div class="selection" aria-live="polite">
+          <div class="selection-label">Park spotlight</div>
+          <div class="selection-title" id="selected-name">Select a circle on the map</div>
+          <div class="selection-detail" id="selected-detail">Discover a park's place in the story.</div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="timeline" aria-label="Choose a year">
+      <div class="timeline-top">
+        <h2 class="timeline-title">Move through the years</h2>
+        <span class="timeline-hint">Slide to watch visitation change</span>
+      </div>
+      <div class="slider-wrap">
+        <input id="year-slider" type="range" min="0" max="1" value="0" step="1" aria-label="Year">
+        <div class="year-ticks" aria-hidden="true"><span id="first-year">1979</span><span id="middle-year">2002</span><span id="last-year">2025</span></div>
+      </div>
+      <div class="timeline-actions">
+        <button class="play-button" id="play-button" type="button" aria-label="Play year animation"><span class="play-icon" aria-hidden="true">▶</span><span>Play timeline</span></button>
+        <span class="range-note">Annual recreation visits · National Park Service data</span>
+      </div>
+    </section>
+
+    <section class="trend-card" aria-labelledby="trend-title">
+      <header class="trend-header">
+        <div>
+          <h2 class="trend-title" id="trend-title">Park attendance over time</h2>
+          <p class="trend-description">Each line represents a park's annual recreation visits. Choose parks to compare; the highlighted year follows the timeline. The vertical scale adjusts to your selection.</p>
+        </div>
+        <div class="trend-controls">
+          <div class="trend-summary" id="trend-summary" aria-live="polite">—</div>
+          <details class="park-picker">
+            <summary id="chart-park-count">Choose parks</summary>
+            <div class="park-picker-panel">
+              <label class="park-search" for="chart-park-search">
+                <span class="sr-only">Search parks</span>
+                <input id="chart-park-search" type="search" placeholder="Search parks">
+              </label>
+              <div class="park-options" id="chart-park-options" role="group" aria-label="Parks to compare"></div>
+            </div>
+          </details>
+        </div>
+      </header>
+      <svg class="attendance-chart" id="attendance-chart" viewBox="0 0 900 290" role="group" aria-labelledby="chart-accessible-title chart-accessible-description">
+        <title id="chart-accessible-title">Annual attendance by national park</title>
+        <desc id="chart-accessible-description">Each colored line shows annual recreation visits for one selected park from 1979 through 2025. The highlighted year follows the timeline.</desc>
+        <g id="chart-grid"></g>
+        <line id="chart-selected-year" class="chart-selected-year" y1="20" y2="245"></line>
+        <text id="chart-empty-message" class="chart-empty-message" x="450" y="145" text-anchor="middle" style="display:none">Choose parks above to display attendance.</text>
+        <g id="chart-lines"></g>
+        <g id="chart-x-labels"></g>
+        <g id="chart-y-labels"></g>
+        <g id="chart-points"></g>
+      </svg>
+      <div class="chart-legend" id="chart-legend" aria-label="Selected park lines"></div>
+    </section>
+
+    <section class="heatmap-card" aria-labelledby="heatmap-title">
+      <header class="heatmap-header">
+        <div>
+          <p class="heatmap-eyebrow">The year in seasons</p>
+          <h2 class="heatmap-title" id="heatmap-title">When the parks come alive</h2>
+          <p class="heatmap-description">Compare monthly recreation visits across parks. Select a year to reveal each park's seasonal rhythm.</p>
+        </div>
+        <label class="heatmap-year-control" for="heatmap-year">
+          <span>Heatmap year</span>
+          <select id="heatmap-year" aria-label="Heatmap year"></select>
+        </label>
+      </header>
+      <div class="heatmap-key" aria-label="Heatmap color scale">
+        <span>Fewer visits</span>
+        <span class="heatmap-swatch" style="background:#f1efe6"></span>
+        <span class="heatmap-swatch" style="background:#d8e2d2"></span>
+        <span class="heatmap-swatch" style="background:#a9c5a5"></span>
+        <span class="heatmap-swatch" style="background:#6f9c79"></span>
+        <span class="heatmap-swatch" style="background:#315f49"></span>
+        <span>More visits</span>
+        <span class="heatmap-key-note" id="heatmap-summary">Monthly recreation visits · hover a cell for its total</span>
+      </div>
+      <div class="heatmap-scroll" tabindex="0" aria-label="Scrollable park-by-month visitation heatmap">
+        <table class="heatmap-table">
+          <thead>
+            <tr id="heatmap-head">
+              <th class="park-column" scope="col">National park</th>
+              <th scope="col">Jan</th><th scope="col">Feb</th><th scope="col">Mar</th>
+              <th scope="col">Apr</th><th scope="col">May</th><th scope="col">Jun</th>
+              <th scope="col">Jul</th><th scope="col">Aug</th><th scope="col">Sep</th>
+              <th scope="col">Oct</th><th scope="col">Nov</th><th scope="col">Dec</th>
+              <th class="total-column" scope="col">Year total</th>
+            </tr>
+          </thead>
+          <tbody id="heatmap-body">
+            <tr><td colspan="14" class="heatmap-cell no-data">Loading monthly park visits…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="story-note">
+      <span><strong>About this story.</strong> Map circles compare annual visits; heatmap colors compare monthly visits within the selected year using a logarithmic scale. Parks or months without a report are shown as missing.</span>
+      <span>Source: National Park Service · Annual visitation</span>
+    </footer>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    const formatNumber = new Intl.NumberFormat("en-US");
+    const formatShort = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+    const slider = document.getElementById("year-slider");
+    const heatmapYearSelect = document.getElementById("heatmap-year");
+    const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const heatColors = ["#f1efe6", "#d8e2d2", "#a9c5a5", "#6f9c79", "#315f49"];
+    const chartParkCheckboxes = new Map();
+    const chartParkRows = new Map();
+    const selectedChartParkIds = new Set();
+    const mapElement = document.getElementById("map");
+    const loadingMessage = document.getElementById("loading-message");
+    const markers = new Map();
+    let parks = [];
+    let annual = new Map();
+    let monthly = new Map();
+    let years = [];
+    let map;
+    let maxVisits = 1;
+    let selectedParkId;
+    let playTimer;
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let quoted = false;
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        if (quoted) {
+          if (char === '"' && text[i + 1] === '"') { field += '"'; i++; }
+          else if (char === '"') quoted = false;
+          else field += char;
+        } else if (char === '"') quoted = true;
+        else if (char === ",") { row.push(field); field = ""; }
+        else if (char === "\n") { row.push(field.replace(/\r$/, "")); rows.push(row); row = []; field = ""; }
+        else field += char;
+      }
+      if (field.length || row.length) { row.push(field.replace(/\r$/, "")); rows.push(row); }
+      const headers = rows.shift().map(header => header.replace(/^\uFEFF/, ""));
+      return rows.filter(values => values.length > 1).map(values =>
+        Object.fromEntries(headers.map((header, index) => [header, values[index] || ""]))
+      );
+    }
+
+    function fail(message) {
+      loadingMessage.innerHTML = message;
+      loadingMessage.style.display = "block";
+    }
+
+    function formatPercent(value) {
+      if (!Number.isFinite(value)) return "—";
+      const rounded = Math.round(value * 10) / 10;
+      return `${rounded > 0 ? "+" : ""}${rounded}%`;
+    }
+
+    function selectPark(park, includeInChart = true) {
+      selectedParkId = park.park_id;
+      document.getElementById("selected-name").textContent = park.park_name;
+      const visits = annual.get(`${park.park_id}|${sliderYear()}`);
+      document.getElementById("selected-detail").textContent = visits == null
+        ? `No attendance reported for ${sliderYear()}.`
+        : `${formatNumber.format(visits)} visits in ${sliderYear()} · Click another circle to explore.`;
+      markers.forEach((marker, id) => marker.setStyle({ weight: id === park.park_id ? 3 : 2 }));
+      if (includeInChart && !selectedChartParkIds.has(park.park_id)) {
+        selectedChartParkIds.add(park.park_id);
+        const checkbox = chartParkCheckboxes.get(park.park_id);
+        if (checkbox) checkbox.checked = true;
+        updateChartSelectionLabel();
+        renderAttendanceChart();
+      }
+    }
+
+    function sliderYear() {
+      return years[Number(slider.value)];
+    }
+
+    function svgElement(tagName, attributes, text) {
+      const element = document.createElementNS("http://www.w3.org/2000/svg", tagName);
+      Object.entries(attributes).forEach(([name, value]) => element.setAttribute(name, value));
+      if (text) element.textContent = text;
+      return element;
+    }
+
+    function parkChartColor(parkId) {
+      const index = parks.findIndex(park => park.park_id === parkId);
+      return `hsl(${(index * 137.508 + 145) % 360} 45% 36%)`;
+    }
+
+    function updateChartSelectionLabel() {
+      const count = selectedChartParkIds.size;
+      document.getElementById("chart-park-count").textContent =
+        `${count} park${count === 1 ? "" : "s"} selected`;
+    }
+
+    function renderParkPicker() {
+      const options = document.getElementById("chart-park-options");
+      chartParkCheckboxes.clear();
+      chartParkRows.clear();
+      options.replaceChildren(...parks.slice().sort((a, b) => a.park_name.localeCompare(b.park_name)).map(park => {
+        const label = document.createElement("label");
+        label.className = "park-option";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = selectedChartParkIds.has(park.park_id);
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) selectedChartParkIds.add(park.park_id);
+          else selectedChartParkIds.delete(park.park_id);
+          updateChartSelectionLabel();
+          renderAttendanceChart();
+        });
+        const name = document.createElement("span");
+        name.textContent = park.park_name;
+        label.append(checkbox, name);
+        chartParkCheckboxes.set(park.park_id, checkbox);
+        chartParkRows.set(park.park_id, label);
+        return label;
+      }));
+      updateChartSelectionLabel();
+      document.getElementById("chart-park-search").addEventListener("input", event => {
+        const query = event.target.value.trim().toLocaleLowerCase();
+        parks.forEach(park => {
+          chartParkRows.get(park.park_id).hidden = !park.park_name.toLocaleLowerCase().includes(query);
+        });
+      });
+    }
+
+    function renderAttendanceChart() {
+      if (!years.length) return;
+      const chartWidth = 900;
+      const chartHeight = 290;
+      const margin = { top: 20, right: 20, bottom: 40, left: 70 };
+      const plotWidth = chartWidth - margin.left - margin.right;
+      const plotHeight = chartHeight - margin.top - margin.bottom;
+      const selectedParks = parks.filter(park => selectedChartParkIds.has(park.park_id));
+      const values = selectedParks.flatMap(park => years.map(year => annual.get(`${park.park_id}|${year}`)).filter(Number.isFinite));
+      const maximum = Math.max(1, ...values);
+      const roughStep = maximum / 4;
+      const magnitude = 10 ** Math.floor(Math.log10(roughStep));
+      const normalizedStep = roughStep / magnitude;
+      const stepFactor = normalizedStep <= 1 ? 1 : normalizedStep <= 2 ? 2 : normalizedStep <= 2.5 ? 2.5 : normalizedStep <= 5 ? 5 : 10;
+      const yMaximum = stepFactor * magnitude * 4;
+      const x = index => margin.left + (index / Math.max(1, years.length - 1)) * plotWidth;
+      const y = value => margin.top + (1 - value / yMaximum) * plotHeight;
+      const grid = document.getElementById("chart-grid");
+      const xLabels = document.getElementById("chart-x-labels");
+      const yLabels = document.getElementById("chart-y-labels");
+      const linesGroup = document.getElementById("chart-lines");
+      const pointsGroup = document.getElementById("chart-points");
+      const legend = document.getElementById("chart-legend");
+      grid.replaceChildren();
+      xLabels.replaceChildren();
+      yLabels.replaceChildren();
+      linesGroup.replaceChildren();
+      pointsGroup.replaceChildren();
+      legend.replaceChildren();
+
+      for (let tick = 0; tick <= 4; tick++) {
+        const value = yMaximum * tick / 4;
+        const position = y(value);
+        grid.append(svgElement("line", {
+          x1: margin.left, x2: chartWidth - margin.right, y1: position, y2: position,
+          class: "chart-gridline"
+        }));
+        yLabels.append(svgElement("text", {
+          x: margin.left - 10, y: position + 3, "text-anchor": "end", class: "chart-axis-label"
+        }, formatShort.format(value)));
+      }
+
+      const tickIndexes = [...new Set([0, Math.round((years.length - 1) * .25), Math.round((years.length - 1) * .5), Math.round((years.length - 1) * .75), years.length - 1])];
+      tickIndexes.forEach(index => {
+        xLabels.append(svgElement("text", {
+          x: x(index), y: chartHeight - 10, "text-anchor": "middle", class: "chart-axis-label"
+        }, years[index]));
+      });
+
+      const selectedIndex = Number(slider.value);
+      const selectedX = x(selectedIndex);
+      const guide = document.getElementById("chart-selected-year");
+      guide.setAttribute("x1", selectedX);
+      guide.setAttribute("x2", selectedX);
+      guide.setAttribute("y1", margin.top);
+      guide.setAttribute("y2", margin.top + plotHeight);
+      document.getElementById("trend-summary").textContent =
+        `${sliderYear()} · ${selectedParks.length} park${selectedParks.length === 1 ? "" : "s"} shown`;
+      document.getElementById("chart-empty-message").style.display = selectedParks.length ? "none" : "block";
+
+      selectedParks.forEach(park => {
+        const color = parkChartColor(park.park_id);
+        let pathData = "";
+        let connected = false;
+        const parkValues = years.map(year => annual.get(`${park.park_id}|${year}`));
+        parkValues.forEach((visits, index) => {
+          if (!Number.isFinite(visits)) {
+            connected = false;
+            return;
+          }
+          pathData += `${connected ? "L" : "M"}${x(index)},${y(visits)} `;
+          connected = true;
+        });
+        linesGroup.append(svgElement("path", {
+          d: pathData.trim(), class: "chart-park-line", stroke: color
+        }));
+
+        const currentVisits = parkValues[selectedIndex];
+        if (Number.isFinite(currentVisits)) {
+          const point = svgElement("circle", {
+            cx: selectedX, cy: y(currentVisits), r: 5, fill: color,
+            class: "chart-current-point", tabindex: "0", role: "button",
+            "aria-label": `${park.park_name}: ${formatNumber.format(currentVisits)} visits in ${sliderYear()}. Select park.`
+          });
+          point.append(svgElement("title", {}, `${park.park_name}: ${formatNumber.format(currentVisits)} visits in ${sliderYear()}`));
+          point.addEventListener("click", () => selectPark(park, false));
+          point.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              selectPark(park, false);
+            }
+          });
+          pointsGroup.append(point);
+        }
+
+        const legendItem = document.createElement("span");
+        legendItem.className = "chart-legend-item";
+        const lineSwatch = document.createElement("span");
+        lineSwatch.className = "chart-legend-line";
+        lineSwatch.style.backgroundColor = color;
+        const parkName = document.createElement("span");
+        parkName.textContent = park.park_name;
+        const removeButton = document.createElement("button");
+        removeButton.className = "chart-legend-remove";
+        removeButton.type = "button";
+        removeButton.textContent = "×";
+        removeButton.setAttribute("aria-label", `Remove ${park.park_name} from chart`);
+        removeButton.addEventListener("click", () => {
+          selectedChartParkIds.delete(park.park_id);
+          chartParkCheckboxes.get(park.park_id).checked = false;
+          updateChartSelectionLabel();
+          renderAttendanceChart();
+        });
+        legendItem.append(lineSwatch, parkName, removeButton);
+        legend.append(legendItem);
+      });
+    }
+
+    function renderYear() {
+      const year = sliderYear();
+      if (!year) return;
+      const attendance = parks.map(park => ({
+        park,
+        visits: annual.get(`${park.park_id}|${year}`)
+      })).filter(item => Number.isFinite(item.visits));
+      const total = attendance.reduce((sum, item) => sum + item.visits, 0);
+      const previous = parks.reduce((sum, park) => sum + (annual.get(`${park.park_id}|${year - 1}`) || 0), 0);
+      const change = previous ? (total - previous) / previous * 100 : NaN;
+
+      document.getElementById("focus-year").textContent = year;
+      document.getElementById("year-subtitle").textContent = `${attendance.length} parks reporting · Annual recreation visits`;
+      document.getElementById("stat-total").textContent = formatShort.format(total);
+      document.getElementById("stat-change").textContent = formatPercent(change);
+      document.getElementById("change-caption").textContent = previous ? "compared with previous year" : "no prior-year comparison";
+      document.getElementById("total-visits").textContent = `${formatShort.format(total)} in ${year}`;
+      document.getElementById("ranking-year").textContent = `${year} · top five`;
+      slider.style.setProperty("--progress", `${years.length > 1 ? Number(slider.value) / (years.length - 1) * 100 : 0}%`);
+      renderAttendanceChart();
+
+      parks.forEach(park => {
+        const marker = markers.get(park.park_id);
+        const visits = annual.get(`${park.park_id}|${year}`);
+        if (!marker) return;
+        if (!Number.isFinite(visits)) {
+          if (map.hasLayer(marker)) map.removeLayer(marker);
+          return;
+        }
+        if (!map.hasLayer(marker)) marker.addTo(map);
+        marker.setRadius(4 + Math.sqrt(visits / maxVisits) * 19);
+        marker.setTooltipContent(`${park.park_name} · ${formatNumber.format(visits)} visits`);
+      });
+
+      document.getElementById("ranking").replaceChildren(...attendance
+        .sort((a, b) => b.visits - a.visits)
+        .slice(0, 5)
+        .map(({ park, visits }, index) => {
+          const item = document.createElement("li");
+          const button = document.createElement("button");
+          button.className = "ranking-item";
+          button.type = "button";
+          button.innerHTML = `<span class="rank-number">0${index + 1}</span><span class="rank-name"></span><span class="rank-visits">${formatShort.format(visits)}</span>`;
+          button.querySelector(".rank-name").textContent = park.park_name;
+          button.setAttribute("aria-label", `${index + 1}. ${park.park_name}, ${formatNumber.format(visits)} visits`);
+          button.addEventListener("click", () => {
+            const marker = markers.get(park.park_id);
+            if (marker) { map.flyTo(marker.getLatLng(), Math.max(map.getZoom(), 6), { duration: 0.6 }); selectPark(park); }
+          });
+          item.append(button);
+          return item;
+        }));
+
+      const selectedPark = parks.find(park => park.park_id === selectedParkId);
+      if (selectedPark) selectPark(selectedPark, false);
+    }
+
+    function renderHeatmap() {
+      const year = Number(heatmapYearSelect.value);
+      if (!Number.isFinite(year)) return;
+      const values = [];
+      parks.forEach(park => {
+        for (let month = 1; month <= 12; month++) {
+          const visits = monthly.get(`${park.park_id}|${year}|${month}`);
+          if (Number.isFinite(visits)) values.push(visits);
+        }
+      });
+      const maximum = Math.max(1, ...values);
+      const logMaximum = Math.log1p(maximum);
+      let reportedCells = 0;
+
+      const rows = parks.slice().sort((a, b) => a.park_name.localeCompare(b.park_name)).map(park => {
+        const row = document.createElement("tr");
+        const name = document.createElement("th");
+        name.className = "park-column";
+        name.scope = "row";
+        name.textContent = park.park_name;
+        row.append(name);
+        let total = 0;
+        let parkMonthsReported = 0;
+
+        for (let month = 1; month <= 12; month++) {
+          const cell = document.createElement("td");
+          cell.className = "heatmap-cell";
+          const visits = monthly.get(`${park.park_id}|${year}|${month}`);
+          if (Number.isFinite(visits)) {
+            reportedCells++;
+            parkMonthsReported++;
+            total += visits;
+            const level = Math.min(heatColors.length - 1, Math.floor(
+              Math.log1p(visits) / logMaximum * heatColors.length
+            ));
+            cell.style.backgroundColor = heatColors[level];
+            cell.title = `${park.park_name} · ${monthNames[month - 1]} ${year}: ${formatNumber.format(visits)} visits`;
+            cell.setAttribute("aria-label", cell.title);
+            const accessibleValue = document.createElement("span");
+            accessibleValue.className = "sr-only";
+            accessibleValue.textContent = `${formatNumber.format(visits)} visits`;
+            cell.append(accessibleValue);
+          } else {
+            cell.classList.add("no-data");
+            cell.textContent = "—";
+            cell.title = `No ${monthNames[month - 1]} ${year} report for ${park.park_name}`;
+          }
+          row.append(cell);
+        }
+
+        const totalCell = document.createElement("td");
+        totalCell.className = "total-column";
+        totalCell.textContent = parkMonthsReported ? formatShort.format(total) : "—";
+        totalCell.title = `${formatNumber.format(total)} reported visits in ${year}`;
+        row.append(totalCell);
+        return row;
+      });
+      document.getElementById("heatmap-body").replaceChildren(...rows);
+      document.getElementById("heatmap-summary").textContent =
+        `${year} · ${formatNumber.format(reportedCells)} park-months reported · darker means more visits`;
+    }
+
+    function startApp(parkRows, visitRows, monthlyRows) {
+      parks = parkRows.map(park => ({
+        ...park,
+        latitude: Number(park.latitude),
+        longitude: Number(park.longitude)
+      })).filter(park => Number.isFinite(park.latitude) && Number.isFinite(park.longitude));
+      annual = new Map(visitRows.map(row => [
+        `${row.park_id}|${row.year}`,
+        Number(row.recreation_visits)
+      ]).filter(([, visits]) => Number.isFinite(visits)));
+      monthly = new Map(monthlyRows.map(row => [
+        `${row.park_id}|${row.year}|${row.month}`,
+        Number(row.recreation_visits)
+      ]).filter(([, visits]) => Number.isFinite(visits)));
+      years = [...new Set(visitRows.map(row => Number(row.year)).filter(Number.isFinite))].sort((a, b) => a - b);
+      const heatmapYears = [...new Set(monthlyRows.map(row => Number(row.year)).filter(Number.isFinite))].sort((a, b) => a - b);
+      maxVisits = Math.max(1, ...annual.values());
+      if (!parks.length || !years.length || !heatmapYears.length) throw new Error("The park or attendance files contain no usable rows.");
+
+      loadingMessage.style.display = "none";
+      if (!window.L) throw new Error("The interactive map library did not load. Check your internet connection and reload.");
+      map = L.map(mapElement, { scrollWheelZoom: false, zoomControl: true }).setView([39.4, -98.5], 4);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        maxZoom: 19
+      }).addTo(map);
+      const legend = L.control({ position: "bottomleft" });
+      legend.onAdd = () => {
+        const element = L.DomUtil.create("div", "map-legend");
+        element.innerHTML = '<div class="legend-title">Annual visits</div><div class="legend-scale"><span class="legend-bubble small"></span><span class="legend-bubble medium"></span><span class="legend-bubble large"></span><span>Fewer <span aria-hidden="true">→</span> more</span></div>';
+        return element;
+      };
+      legend.addTo(map);
+      parks.forEach(park => {
+        const marker = L.circleMarker([park.latitude, park.longitude], {
+          radius: 5, color: "#b6843b", weight: 2, fill: false
+        }).addTo(map);
+        marker.bindTooltip("", { direction: "top", offset: [0, -5] });
+        marker.on("click", () => selectPark(park));
+        markers.set(park.park_id, marker);
+      });
+
+      slider.min = "0";
+      slider.max = String(years.length - 1);
+      slider.value = String(years.length - 1);
+      selectedChartParkIds.clear();
+      parks.slice().sort((a, b) =>
+        (annual.get(`${b.park_id}|${sliderYear()}`) || 0) - (annual.get(`${a.park_id}|${sliderYear()}`) || 0)
+      ).slice(0, 3).forEach(park => selectedChartParkIds.add(park.park_id));
+      renderParkPicker();
+      document.getElementById("first-year").textContent = years[0];
+      document.getElementById("middle-year").textContent = years[Math.floor((years.length - 1) / 2)];
+      document.getElementById("last-year").textContent = years[years.length - 1];
+      slider.addEventListener("input", renderYear);
+      heatmapYearSelect.replaceChildren(...heatmapYears.map(year => {
+        const option = document.createElement("option");
+        option.value = String(year);
+        option.textContent = year;
+        return option;
+      }));
+      heatmapYearSelect.value = String(heatmapYears[heatmapYears.length - 1]);
+      heatmapYearSelect.addEventListener("change", renderHeatmap);
+      document.getElementById("play-button").addEventListener("click", () => {
+        const button = document.getElementById("play-button");
+        if (playTimer) {
+          clearInterval(playTimer);
+          playTimer = undefined;
+          button.innerHTML = '<span class="play-icon" aria-hidden="true">▶</span><span>Play timeline</span>';
+          button.setAttribute("aria-label", "Play year animation");
+          return;
+        }
+        if (Number(slider.value) >= years.length - 1) {
+          slider.value = "0";
+          renderYear();
+        }
+        button.innerHTML = '<span class="play-icon" aria-hidden="true">Ⅱ</span><span>Pause timeline</span>';
+        button.setAttribute("aria-label", "Pause year animation");
+        playTimer = setInterval(() => {
+          if (Number(slider.value) >= years.length - 1) {
+            clearInterval(playTimer);
+            playTimer = undefined;
+            button.innerHTML = '<span class="play-icon" aria-hidden="true">▶</span><span>Play timeline</span>';
+            button.setAttribute("aria-label", "Play year animation");
+            return;
+          }
+          slider.value = String(Number(slider.value) + 1);
+          renderYear();
+        }, 650);
+      });
+      renderYear();
+      renderHeatmap();
+      const mostVisited = [...parks].sort((a, b) =>
+        (annual.get(`${b.park_id}|${sliderYear()}`) || 0) - (annual.get(`${a.park_id}|${sliderYear()}`) || 0)
+      )[0];
+      if (mostVisited) selectPark(mostVisited);
+    }
+
+    Promise.all([
+      fetch("./parks.csv").then(response => {
+        if (!response.ok) throw new Error(`Could not load parks.csv (${response.status}).`);
+        return response.text();
+      }).then(parseCsv),
+      fetch("./visitation_annual.csv").then(response => {
+        if (!response.ok) throw new Error(`Could not load visitation_annual.csv (${response.status}).`);
+        return response.text();
+      }).then(parseCsv),
+      fetch("./visitation_monthly.csv").then(response => {
+        if (!response.ok) throw new Error(`Could not load visitation_monthly.csv (${response.status}).`);
+        return response.text();
+      }).then(parseCsv)
+    ]).then(([parkRows, visitRows, monthlyRows]) => startApp(parkRows, visitRows, monthlyRows)).catch(error => {
+      console.error("Park Pulse could not load its data:", error);
+      loadingMessage.style.display = "block";
+      fail(`The page couldn't load its park data. Open it through a local web server (for example, VS Code Live Server) and make sure <code>parks.csv</code>, <code>visitation_annual.csv</code>, and <code>visitation_monthly.csv</code> are beside <code>index.html</code>. ${error.message}`);
+    });
+  </script>
+</body>
+</html>
