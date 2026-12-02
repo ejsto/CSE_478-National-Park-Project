@@ -118,6 +118,15 @@
       <div class="chart-legend" id="chart-legend" aria-label="Selected park lines"></div>
     </section>
 
+    <section class="bar-card" aria-labelledby="bar-title">
+      <header class="bar-header">
+        <p class="heatmap-eyebrow">Visits and time in the park</p>
+        <h2 class="trend-title" id="bar-title">A closer look at one park</h2>
+        <p class="heatmap-description">Compare recreation visits and visitor-hours across years. Choose a park here or on the map; the gold outline marks the timeline year when it appears in your comparison.</p>
+      </header>
+      <div id="bar-chart"></div>
+    </section>
+
     <section class="heatmap-card" aria-labelledby="heatmap-title">
       <header class="heatmap-header">
         <div>
@@ -206,5 +215,7 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 </body>
+  <script src="barChart.js"></script>
   <script src="nationalparks.js"></script>
 </html>
+

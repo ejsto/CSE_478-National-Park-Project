@@ -19,6 +19,7 @@
     let maxVisits = 1;
     let selectedParkId;
     let playTimer;
+    let parkBarChart;
 
     function parseCsv(text) {
       const rows = [];
@@ -56,6 +57,7 @@
 
     function selectPark(park, includeInChart = true) {
       selectedParkId = park.park_id;
+      parkBarChart?.setPark(park.park_id);
       document.getElementById("selected-name").textContent = park.park_name;
       const visits = annual.get(`${park.park_id}|${sliderYear()}`);
       document.getElementById("selected-detail").textContent = visits == null
@@ -244,6 +246,7 @@
     }
 
     function renderYear() {
+      parkBarChart?.setHighlightedYear(sliderYear());
       const year = sliderYear();
       if (!year) return;
       const attendance = parks.map(park => ({
@@ -362,7 +365,7 @@
         `${year} · ${formatNumber.format(reportedCells)} park-months reported · darker means more visits`;
     }
 
-    function startApp(parkRows, visitRows, monthlyRows, npsRows) {
+    async function startApp(parkRows, visitRows, monthlyRows, npsRows) {
       parks = parkRows.map(park => ({
         ...park,
         latitude: Number(park.latitude),
@@ -450,6 +453,13 @@
           slider.value = String(Number(slider.value) + 1);
           renderYear();
         }, 650);
+      });
+      parkBarChart = await createParkBarChart('#bar-chart', {
+        parkRows, visitRows, year: sliderYear(),
+        onParkChange: id => {
+          const park = parks.find(park => park.park_id === id);
+          if (park) selectPark(park);
+        }
       });
       renderYear();
       renderHeatmap();

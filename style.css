@@ -204,3 +204,29 @@
       .story-note { display: block; }
       .story-note span:last-child { display: block; margin-top: 8px; }
     }
+
+/* Selected-park bar chart */
+.bar-card { margin-top: 18px; padding: 21px 24px 16px; border: 1px solid #e8e4da; border-radius: 7px; background: var(--white); box-shadow: 0 8px 26px #25382a0b; min-width: 0; }
+.bar-header { margin-bottom: 20px; }
+.park-bar-chart .bar-controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; }
+.park-bar-chart .bar-controls label { display: grid; gap: 5px; color: #7d8277; font-size: 10px; }
+.park-bar-chart select { max-width: 100%; padding: 8px 28px 8px 10px; border: 1px solid #dfe3d8; border-radius: 3px; background: var(--white); color: #344a39; font: 13px 'Segoe UI', sans-serif; }
+.park-bar-chart .bar-summary { color: #758073; font-size: 11px; line-height: 1.6; margin: 18px 0 8px; }
+.park-bar-chart .bar-legend { display: flex; flex-wrap: wrap; gap: 10px 24px; font-size: 11px; color: #5f665c; margin: 16px 0; }
+.park-bar-chart .bar-legend span::before { content: ''; display: inline-block; width: 18px; height: 14px; margin-right: 7px; border: 1px solid #276142; vertical-align: -2px; }
+.park-bar-chart .legend-hours::before { background: #e2eade; }
+.park-bar-chart .legend-visits::before { background: repeating-linear-gradient(135deg, white, white 3px, #276142 3px, #276142 4px); }
+.park-bar-chart .bar-scroll { overflow-x: auto; }
+.park-bar-chart .comparison-bar { stroke: #276142; stroke-width: 1.2px; }
+.park-bar-chart .bar-focus-year .comparison-bar { stroke: #b6843b; stroke-width: 2.5px; }
+.park-bar-chart .comparison-bar:hover, .park-bar-chart .comparison-bar:focus { stroke: #ad6318; stroke-width: 3px; outline: none; }
+.park-bar-chart .x-axis text, .park-bar-chart .y-axis text, .park-bar-chart .missing { font-size: 11px; fill: #758073; }
+.park-bar-chart .x-axis path, .park-bar-chart .x-axis line, .park-bar-chart .y-axis path, .park-bar-chart .y-axis line { stroke: #b0b9ac; }
+.park-bar-chart .grid line { stroke: #eceae2; }
+.park-bar-chart .axis-label { font-size: 12px; fill: #758073; }
+.park-bar-chart .bar-note { color: #858980; font-size: 11px; line-height: 1.6; }
+.park-bar-chart .bar-tooltip { position: fixed; z-index: 1000; pointer-events: none; white-space: pre-line; background: var(--forest); color: white; padding: 10px 14px; border-radius: 4px; font: 13px/1.5 'Segoe UI', sans-serif; max-width: calc(100vw - 16px); }
+@media (max-width: 700px) {
+  .bar-card { padding: 18px 15px 14px; }
+  .park-bar-chart .bar-controls label:first-child { width: 100%; }
+}
