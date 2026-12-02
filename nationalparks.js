@@ -4,6 +4,7 @@
     const heatmapYearSelect = document.getElementById("heatmap-year");
     const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     const heatColors = ["#f1efe6", "#d8e2d2", "#a9c5a5", "#6f9c79", "#315f49"];
+    const scatterRegionColors = {"Northeast ": "#7655c5","Southeast ": "#20652b","Midwest ": "#a83f3f","Intermountain ": "#dbaa48","Pacific West ": "#2e6b96","Alaska": "#48360d"};
     const chartParkCheckboxes = new Map();
     const chartParkRows = new Map();
     const selectedChartParkIds = new Set();
@@ -361,7 +362,7 @@
         `${year} · ${formatNumber.format(reportedCells)} park-months reported · darker means more visits`;
     }
 
-    function startApp(parkRows, visitRows, monthlyRows) {
+    function startApp(parkRows, visitRows, monthlyRows, npsRows) {
       parks = parkRows.map(park => ({
         ...park,
         latitude: Number(park.latitude),
@@ -452,11 +453,257 @@
       });
       renderYear();
       renderHeatmap();
+      setupScatterPlot(parkRows, npsRows);
       const mostVisited = [...parks].sort((a, b) =>
         (annual.get(`${b.park_id}|${sliderYear()}`) || 0) - (annual.get(`${a.park_id}|${sliderYear()}`) || 0)
       )[0];
       if (mostVisited) selectPark(mostVisited);
     }
+
+    function setupScatterPlot(parkRows, npsRows) {
+
+    // Match park_id -> park information.
+    // Uppercase makes the comparison case-insensitive.
+    const parkLookup = new Map();
+
+    parkRows.forEach(park => {
+        const id = park.park_id?.trim().toUpperCase();
+
+        if (id) {
+            parkLookup.set(id, park);
+        }
+    });
+
+
+    // Find all available years in visitation_annual.csv
+    const years = [...new Set(
+        npsRows.map(d => Number(d.Year))
+    )]
+    .filter(Number.isFinite)
+    .sort((a, b) => b - a);
+
+
+    // Fill year dropdown
+    const yearSelect = document.getElementById("scatter-year");
+
+    yearSelect.innerHTML = "";
+
+    years.forEach(year => {
+        const option = document.createElement("option");
+
+        option.value = year;
+        option.textContent = year;
+
+        yearSelect.appendChild(option);
+    });
+
+
+    // Draw initial year
+    if (years.length > 0) {
+        drawScatterPlot(years[0], parkRows, npsRows, parkLookup);
+    }
+
+    // Redraw whenever year changes
+    yearSelect.addEventListener("change", function () {
+
+        drawScatterPlot(
+            Number(this.value),
+            parkRows,
+            npsRows,
+            parkLookup
+        );
+
+    });
+}
+    function drawScatterPlot(selectedYear, parkRows, npsRows, parkLookup) {
+      console.log("selectedYear:", selectedYear);
+console.log("selectedYear type:", typeof selectedYear);
+
+console.log("First visit row:", npsRows[0]);
+console.log("Year value:", npsRows[0]?.Year);
+console.log("Year type:", typeof npsRows[0]?.Year);
+
+       // Get all monthly records for the selected year
+    const yearData = npsRows.filter(row =>
+        Number(row.Year) === selectedYear
+    );
+
+    console.log("Selected year:", selectedYear);
+    console.log("Monthly rows for year:", yearData);
+
+
+    // Group the 12 monthly records by park
+    const parkTotals = new Map();
+
+    yearData.forEach(row => {
+
+        const unitCode = row.UnitCode?.trim().toUpperCase();
+
+        if (!unitCode) {
+            return;
+        }
+
+        const recreationVisits =
+            Number(row.RecreationVisits) || 0;
+
+        const nonRecreationVisits =
+            Number(row.NonRecreationVisits) || 0;
+
+        const visits =
+            recreationVisits + nonRecreationVisits;
+
+
+        // First month encountered for this park
+        if (!parkTotals.has(unitCode)) {
+            parkTotals.set(unitCode, {
+                unitCode: unitCode,
+                region: row.Region,
+                visits: 0
+            });
+        }
+
+        // Add this month's visits to the park's annual total
+        parkTotals.get(unitCode).visits += visits;
+    });
+
+
+    console.log("Annual totals by park:", parkTotals);
+
+
+    // Join annual NPS totals to parks.csv
+    const scatterData = [];
+
+    parkTotals.forEach(visit => {
+
+        const park = parkLookup.get(visit.unitCode);
+
+        if (!park) {
+            console.log("No matching park:", visit.unitCode);
+            return;
+        }
+
+        const acres = Number(park.area_acres);
+
+        if (!Number.isFinite(acres)) {
+            return;
+        }
+
+        scatterData.push({
+            unitCode: visit.unitCode,
+            region: visit.region,
+            acres: acres,
+            visits: visit.visits
+        });
+    });
+
+
+    console.log("Final scatter data:", scatterData);
+    console.log("NPS columns:", Object.keys(npsRows[0]));
+    console.log("Park columns:", Object.keys(parkRows[0]));
+
+    renderScatterPlot(scatterData, selectedYear);
+}
+
+    function renderScatterPlot(data, selectedYear) {
+
+    const svg = d3.select("#scatter-chart");
+
+    const width = 900;
+    const height = 290;
+
+    const margin = {
+        top: 20,
+        right: 25,
+        bottom: 55,
+        left: 80
+    };
+
+    const plotWidth = width - margin.left - margin.right;
+    const plotHeight = height - margin.top - margin.bottom;
+
+    // Show message if no data exists.
+    svg.select("#scatter-empty-message")
+        .style("display", data.length ? "none" : null);
+
+    if (!data.length) {
+        svg.select("#scatter-points").selectAll("*").remove();
+        svg.select("#scatter-grid").selectAll("*").remove();
+        svg.select("#scatter-x-labels").selectAll("*").remove();
+        svg.select("#scatter-y-labels").selectAll("*").remove();
+        return;
+    }
+
+    // X = acreage
+    const xScale = d3.scaleLinear()
+        .domain([0, d3.max(data, d => d.acres)])
+        .nice()
+        .range([margin.left, margin.left + plotWidth]);
+
+    // Y = total annual visits
+    const yScale = d3.scaleLinear()
+        .domain([0, d3.max(data, d => d.visits)])
+        .nice()
+        .range([margin.top + plotHeight, margin.top]);
+
+    const xAxis = d3.axisBottom(xScale)
+        .ticks(7)
+        .tickFormat(d3.format("~s"));
+
+    const yAxis = d3.axisLeft(yScale)
+        .ticks(6)
+        .tickFormat(d3.format("~s"));
+
+    // X axis
+    svg.select("#scatter-x-labels")
+        .attr(
+            "transform",
+            `translate(0, ${margin.top + plotHeight})`
+        )
+        .call(xAxis);
+
+    // Y axis
+    svg.select("#scatter-y-labels")
+        .attr(
+            "transform",
+            `translate(${margin.left}, 0)`
+        )
+        .call(yAxis);
+
+    // Horizontal grid lines
+    svg.select("#scatter-grid")
+        .attr("transform", `translate(${margin.left}, 0)`)
+        .call(
+            d3.axisLeft(yScale)
+                .ticks(6)
+                .tickSize(-plotWidth)
+                .tickFormat("")
+        );
+    
+    console.log(
+    "Regions in scatter data:",
+    [...new Set(data.map(d => d.region))]
+);
+
+console.log("Color map:", scatterRegionColors);
+    // Draw points
+    svg.select("#scatter-points")
+        .selectAll("circle")
+        .data(data, d => d.unitCode)
+        .join("circle")
+        .attr("cx", d => xScale(d.acres))
+        .attr("cy", d => yScale(d.visits))
+        .attr("r", 5)
+        .attr("fill", d =>
+            scatterRegionColors[d.region] || "#777"
+        )
+        .attr("opacity", 0.8);
+
+    // Summary
+    svg.select("#scatter-summary")
+        .text(
+            `${selectedYear} annual recreation and non-recreation visits`
+        );
+}
 
     Promise.all([
       fetch("./data/parks.csv").then(response => {
@@ -470,8 +717,12 @@
       fetch("./data/visitation_monthly.csv").then(response => {
         if (!response.ok) throw new Error(`Could not load visitation_monthly.csv (${response.status}).`);
         return response.text();
-      }).then(parseCsv)
-    ]).then(([parkRows, visitRows, monthlyRows]) => startApp(parkRows, visitRows, monthlyRows)).catch(error => {
+      }).then(parseCsv),
+      fetch("./data/nps_monthly_1979_2025.csv").then(response => {
+        if (!response.ok) throw new Error(`Could not load nps_monthly_1979_2025.csv (${response.status}).`);
+        return response.text();
+      }).then(parseCsv),
+    ]).then(([parkRows, visitRows, monthlyRows, npsRows]) => startApp(parkRows, visitRows, monthlyRows, npsRows)).catch(error => {
       console.error("Park Pulse could not load its data:", error);
       loadingMessage.style.display = "block";
       fail(`The page couldn't load its park data. Open it through a local web server (for example, VS Code Live Server) and make sure <code>parks.csv</code>, <code>visitation_annual.csv</code>, and <code>visitation_monthly.csv</code> are beside <code>index.html</code>. ${error.message}`);

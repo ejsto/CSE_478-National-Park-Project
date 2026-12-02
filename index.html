@@ -7,6 +7,7 @@
   <title>Park Pulse — A living map of America's wild places</title>
   <meta name="description" content="Explore national park visitation from 1979 to 2025 with an interactive map, annual attendance chart, and seasonal heatmap.">
   <link rel="preconnect" href="https://unpkg.com">
+  <script src="https://d3js.org/d3.v7.min.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -159,8 +160,42 @@
     </section>
 
     <!--TODO: Jade's scatter plot-->
-    <section>
-
+    <section class="scatter-card" aria-labelledby="scatter-title">
+      <header class="scatter-header">
+        <div>
+          <h2 class="scatter-title" id="scatter-title">Regional Popularity Comparison</h2>
+          <p class="scatter-description"></p>
+        </div>
+       
+        <label class="scatter-year-control" for="scatter-year">
+          <span>Scatterplot year</span>
+          <select id="scatter-year" aria-label="Scatterplot year"></select>
+        </label>
+      </header>
+      <div class="scatter-key" aria-label="Scatterplot color scale">
+        <span class="scatter-swatch" style="background:#7655c5"></span>
+        <span style="color: #7655c5">Northeast</span>
+        <span class="scatter-swatch" style="background:#20652b"></span>
+        <span style="color: #20652b">Southeast</span>
+        <span class="scatter-swatch" style="background:#a83f3f"></span>
+        <span style="color: #a83f3f;">Midwest</span>
+        <span class="scatter-swatch" style="background:#dbaa48"></span>
+        <span style="color: #dbaa48">Intermountain</span>
+        <span class="scatter-swatch" style="background:#2e6b96"></span>
+        <span style="color: #2e6b96">Pacific West</span>
+        <span class="scatter-swatch" style="background:#48360d"></span>
+        <span style="color: #48360d">Alaska</span>
+        <span class="heatmap-key-note" id="heatmap-summary">Annual recreation and non-recreation visits</span>
+      </div>
+        <svg class="scatter-chart" id="scatter-chart" viewBox="0 0 900 290" role="group" aria-labelledby="scatter-accessible-title scatter-accessible-description">
+        <title id="scatter-accessible-title">Accessible text here</title>
+        <desc id="scatter-accessible-description">Accessible text here</desc>
+        <g id="scatter-grid"></g>
+        <text id="scatter-empty-message" class="scatter-empty-message" x="450" y="145" text-anchor="middle" style="display:none">Choose year above to display scatter plot.</text>
+        <g id="scatter-x-labels"></g>
+        <g id="scatter-y-labels"></g>
+        <g id="scatter-points"></g>
+      </svg>
     </section>
 
     <footer class="story-note">
