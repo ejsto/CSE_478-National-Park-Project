@@ -10,6 +10,7 @@
   <script src="https://d3js.org/d3.v7.min.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="visitation.css" />
 </head>
 <body>
   <header class="masthead">
@@ -118,6 +119,15 @@
       <div class="chart-legend" id="chart-legend" aria-label="Selected park lines"></div>
     </section>
 
+    <section class="bar-card" aria-labelledby="bar-title">
+      <header class="bar-header">
+        <p class="heatmap-eyebrow">Visits and time in the park</p>
+        <h2 class="trend-title" id="bar-title">A closer look at one park</h2>
+        <p class="heatmap-description">Compare recreation visits and visitor-hours across years. Choose a park here or on the map; the gold outline marks the timeline year when it appears in your comparison.</p>
+      </header>
+      <div id="bar-chart"></div>
+    </section>
+
     <section class="heatmap-card" aria-labelledby="heatmap-title">
       <header class="heatmap-header">
         <div>
@@ -198,6 +208,34 @@
       </svg>
     </section>
 
+    <section class="chart-section" aria-labelledby="historical-title">
+    <div class="exploration-header">
+        <p class="eyebrow">Historical visitation</p>
+        <h2 id="historical-title">A growing appreciation for the outdoors</h2>
+        <p>
+            Compare annual recreation visits across national
+            parks and explore changes over a custom time range.
+        </p>
+    </div>
+
+    <div id="line-chart-controls"></div>
+    <div id="line-chart"></div>
+    </section>
+
+    <section class="chart-section" aria-labelledby="seasonal-title">
+    <div class="exploration-header">
+        <p class="eyebrow">Seasonal visitation</p>
+        <h2 id="seasonal-title">Every park has its season</h2>
+        <p>
+            Discover when parks are most popular and compare
+            monthly visitation patterns across the country.
+        </p>
+    </div>
+
+    <div id="heatmap-controls"></div>
+    <div id="heatmap"></div>
+    </section>
+
     <footer class="story-note">
       <span><strong>About this story.</strong> Map circles compare annual visits; heatmap colors compare monthly visits within the selected year using a logarithmic scale. Parks or months without a report are shown as missing.</span>
       <span>Source: National Park Service · Annual visitation</span>
@@ -205,6 +243,9 @@
   </main>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-</body>
+  <script src="barChart.js"></script>
   <script src="nationalparks.js"></script>
+  <script src="lineChart.js"></script>
+  <script src="heatmap.js"></script>
+</body>
 </html>
