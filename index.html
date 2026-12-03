@@ -159,12 +159,12 @@
       </div>
     </section>
 
-    <!--TODO: Jade's scatter plot-->
     <section class="scatter-card" aria-labelledby="scatter-title">
       <header class="scatter-header">
         <div>
+          <p class="scatter-eyebrow">The year in seasons</p>
           <h2 class="scatter-title" id="scatter-title">Regional Popularity Comparison</h2>
-          <p class="scatter-description"></p>
+          <p class="scatter-description">FIXME description here</p>
         </div>
        
         <label class="scatter-year-control" for="scatter-year">
@@ -185,16 +185,16 @@
         <span style="color: #2e6b96">Pacific West</span>
         <span class="scatter-swatch" style="background:#48360d"></span>
         <span style="color: #48360d">Alaska</span>
-        <span class="heatmap-key-note" id="heatmap-summary">Annual recreation and non-recreation visits</span>
+        <span class="heatmap-key-note" id="heatmap-summary">Annual recreational and non-recreational visits with region and park area</span>
       </div>
-        <svg class="scatter-chart" id="scatter-chart" viewBox="0 0 900 290" role="group" aria-labelledby="scatter-accessible-title scatter-accessible-description">
-        <title id="scatter-accessible-title">Accessible text here</title>
-        <desc id="scatter-accessible-description">Accessible text here</desc>
-        <g id="scatter-grid"></g>
-        <text id="scatter-empty-message" class="scatter-empty-message" x="450" y="145" text-anchor="middle" style="display:none">Choose year above to display scatter plot.</text>
-        <g id="scatter-x-labels"></g>
-        <g id="scatter-y-labels"></g>
-        <g id="scatter-points"></g>
+        <svg class="scatter-chart" id="scatter-chart" viewBox="0 0 900 480" role="group" aria-labelledby="scatter-accessible-title scatter-accessible-description">
+          <text x="470" y="450" text-anchor="middle" style="font-family: Georgia, serif;"class="scatter-axis-title">Park Area (Acres)</text>
+          <text transform="rotate(-90)"x="-200" y="40"text-anchor="middle"style="font-family: Georgia, serif;"class="scatter-axis-title">Annual Visits</text>
+          <g id="scatter-grid"></g>
+          <text id="scatter-empty-message" class="scatter-empty-message" x="450" y="145" text-anchor="middle" style="display:none">Choose year above to display scatter plot.</text>
+          <g id="scatter-x-labels"></g>
+          <g id="scatter-y-labels"></g>
+          <g id="scatter-points"></g>
       </svg>
     </section>
 
