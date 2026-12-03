@@ -463,257 +463,142 @@
       });
       renderYear();
       renderHeatmap();
-      setupScatterPlot(parkRows, npsRows);
+      setupScatterPlot(parkRows, npsRows, annual);
       const mostVisited = [...parks].sort((a, b) =>
         (annual.get(`${b.park_id}|${sliderYear()}`) || 0) - (annual.get(`${a.park_id}|${sliderYear()}`) || 0)
       )[0];
       if (mostVisited) selectPark(mostVisited);
     }
 
-    function setupScatterPlot(parkRows, npsRows) {
+    function setupScatterPlot(parkRows, npsRows, annual) {
+      // Match park_id -> park information.
+      // Uppercase makes the comparison case-insensitive.
+      const parkLookup = new Map();
+      parkRows.forEach(park => {const id = park.park_id?.trim().toUpperCase();
+          if (id) {parkLookup.set(id, park);}
+      });
 
-    // Match park_id -> park information.
-    // Uppercase makes the comparison case-insensitive.
-    const parkLookup = new Map();
+      // Find all available years in visitation_annual.csv
+      const years = [...new Set(npsRows.map(d => Number(d.Year)))].filter(Number.isFinite).sort((a, b) => b - a);
 
-    parkRows.forEach(park => {
-        const id = park.park_id?.trim().toUpperCase();
+      // Fill year dropdown
+      const yearSelect = document.getElementById("scatter-year");
+      yearSelect.innerHTML = "";
+      years.forEach(year => {const option = document.createElement("option"); option.value = year; option.textContent = year; yearSelect.appendChild(option);});
 
-        if (id) {
-            parkLookup.set(id, park);
-        }
-    });
+      // Draw initial year
+      if (years.length > 0) {drawScatterPlot(years[0], annual, npsRows, parkLookup);}
 
-
-    // Find all available years in visitation_annual.csv
-    const years = [...new Set(
-        npsRows.map(d => Number(d.Year))
-    )]
-    .filter(Number.isFinite)
-    .sort((a, b) => b - a);
-
-
-    // Fill year dropdown
-    const yearSelect = document.getElementById("scatter-year");
-
-    yearSelect.innerHTML = "";
-
-    years.forEach(year => {
-        const option = document.createElement("option");
-
-        option.value = year;
-        option.textContent = year;
-
-        yearSelect.appendChild(option);
-    });
-
-
-    // Draw initial year
-    if (years.length > 0) {
-        drawScatterPlot(years[0], parkRows, npsRows, parkLookup);
+      // Redraw whenever year changes
+      yearSelect.addEventListener("change", function () {
+          drawScatterPlot(Number(this.value),annual,npsRows,parkLookup);
+      });
     }
 
-    // Redraw whenever year changes
-    yearSelect.addEventListener("change", function () {
 
-        drawScatterPlot(
-            Number(this.value),
-            parkRows,
-            npsRows,
-            parkLookup
-        );
-
-    });
-}
-    function drawScatterPlot(selectedYear, parkRows, npsRows, parkLookup) {
-      console.log("selectedYear:", selectedYear);
-console.log("selectedYear type:", typeof selectedYear);
-
-console.log("First visit row:", npsRows[0]);
-console.log("Year value:", npsRows[0]?.Year);
-console.log("Year type:", typeof npsRows[0]?.Year);
-
-       // Get all monthly records for the selected year
-    const yearData = npsRows.filter(row =>
-        Number(row.Year) === selectedYear
-    );
-
-    console.log("Selected year:", selectedYear);
-    console.log("Monthly rows for year:", yearData);
-
-
-    // Group the 12 monthly records by park
-    const parkTotals = new Map();
-
-    yearData.forEach(row => {
-
+    function drawScatterPlot(selectedYear, annual, npsRows, parkLookup) {
+      // Get all monthly records for the selected year
+      const yearData = npsRows.filter(row =>Number(row.Year) === selectedYear);
+         
+      // Group the 12 monthly records by park
+      const parkTotals = new Map();
+      yearData.forEach(row => {
         const unitCode = row.UnitCode?.trim().toUpperCase();
-
-        if (!unitCode) {
-            return;
-        }
-
-        const recreationVisits =
-            Number(row.RecreationVisits) || 0;
-
-        const nonRecreationVisits =
-            Number(row.NonRecreationVisits) || 0;
-
-        const visits =
-            recreationVisits + nonRecreationVisits;
-
-
+        if (!unitCode) {return;}
+              
         // First month encountered for this park
-        if (!parkTotals.has(unitCode)) {
-            parkTotals.set(unitCode, {
-                unitCode: unitCode,
-                region: row.Region,
-                visits: 0
-            });
-        }
+        if (!parkTotals.has(unitCode)) {parkTotals.set(unitCode, {unitCode: unitCode,region: row.Region,});}
+      });
 
-        // Add this month's visits to the park's annual total
-        parkTotals.get(unitCode).visits += visits;
-    });
-
-
-    console.log("Annual totals by park:", parkTotals);
-
-
-    // Join annual NPS totals to parks.csv
-    const scatterData = [];
-
-    parkTotals.forEach(visit => {
-
+      // Join annual NPS totals to parks.csv
+      const scatterData = [];
+      parkTotals.forEach(visit => {
         const park = parkLookup.get(visit.unitCode);
 
-        if (!park) {
-            console.log("No matching park:", visit.unitCode);
-            return;
-        }
-
+        if (!park) {return;}
         const acres = Number(park.area_acres);
+        // Get annual visitation from existing annual Map in AppStart
+        const annualKey =`${visit.unitCode.toLowerCase()}|${selectedYear}`;
+        const visits = annual.get(annualKey);
 
-        if (!Number.isFinite(acres)) {
-            return;
-        }
+        if (!Number.isFinite(acres) || !Number.isFinite(visits)) {return;}
 
-        scatterData.push({
-            unitCode: visit.unitCode,
-            region: visit.region,
-            acres: acres,
-            visits: visit.visits
-        });
-    });
+        scatterData.push({unitCode: visit.unitCode, parkName: park.park_name, region: visit.region, acres: acres,visits: visits});
+      });
 
-
-    console.log("Final scatter data:", scatterData);
-    console.log("NPS columns:", Object.keys(npsRows[0]));
-    console.log("Park columns:", Object.keys(parkRows[0]));
-
-    renderScatterPlot(scatterData, selectedYear);
-}
-
-    function renderScatterPlot(data, selectedYear) {
-
-    const svg = d3.select("#scatter-chart");
-
-    const width = 900;
-    const height = 290;
-
-    const margin = {
-        top: 20,
-        right: 25,
-        bottom: 55,
-        left: 80
-    };
-
-    const plotWidth = width - margin.left - margin.right;
-    const plotHeight = height - margin.top - margin.bottom;
-
-    // Show message if no data exists.
-    svg.select("#scatter-empty-message")
-        .style("display", data.length ? "none" : null);
-
-    if (!data.length) {
-        svg.select("#scatter-points").selectAll("*").remove();
-        svg.select("#scatter-grid").selectAll("*").remove();
-        svg.select("#scatter-x-labels").selectAll("*").remove();
-        svg.select("#scatter-y-labels").selectAll("*").remove();
-        return;
+      renderScatterPlot(scatterData);
     }
 
-    // X = acreage
-    const xScale = d3.scaleLinear()
-        .domain([0, d3.max(data, d => d.acres)])
-        .nice()
-        .range([margin.left, margin.left + plotWidth]);
+    function renderScatterPlot(data) {
+      const svg = d3.select("#scatter-chart");
+      let tooltip = d3.select("body")
+      .selectAll(".scatter-tooltip")
+      .data([null])
+      .join("div")
+      .attr("class", "scatter-tooltip");
 
-    // Y = total annual visits
-    const yScale = d3.scaleLinear()
-        .domain([0, d3.max(data, d => d.visits)])
-        .nice()
-        .range([margin.top + plotHeight, margin.top]);
+      const width = 1075;
+      const height = 450;
+      const margin = {top: 20,right: 25,bottom: 55,left: 80};
+      const plotWidth = width - margin.left - margin.right;
+      const plotHeight = height - margin.top - margin.bottom;
 
-    const xAxis = d3.axisBottom(xScale)
-        .ticks(7)
-        .tickFormat(d3.format("~s"));
+      // Show message if no data exists.
+      svg.select("#scatter-empty-message").style("display", data.length ? "none" : null);
 
-    const yAxis = d3.axisLeft(yScale)
-        .ticks(6)
-        .tickFormat(d3.format("~s"));
+      if (!data.length) {
+          svg.select("#scatter-points").selectAll("*").remove();
+          svg.select("#scatter-grid").selectAll("*").remove();
+          svg.select("#scatter-x-labels").selectAll("*").remove();
+          svg.select("#scatter-y-labels").selectAll("*").remove();
+          return;
+      }
 
-    // X axis
-    svg.select("#scatter-x-labels")
-        .attr(
-            "transform",
-            `translate(0, ${margin.top + plotHeight})`
-        )
-        .call(xAxis);
+      // X = acreage
+      const xScale = d3.scaleLinear()
+          .domain([0, d3.max(data, d => d.acres)])
+          .nice()
+          .range([margin.left, margin.left + plotWidth]);
 
-    // Y axis
-    svg.select("#scatter-y-labels")
-        .attr(
-            "transform",
-            `translate(${margin.left}, 0)`
-        )
-        .call(yAxis);
+      // Y = total annual visits
+      const yScale = d3.scaleLinear()
+          .domain([0, d3.max(data, d => d.visits)])
+          .nice()
+          .range([margin.top + plotHeight, margin.top]);
 
-    // Horizontal grid lines
-    svg.select("#scatter-grid")
-        .attr("transform", `translate(${margin.left}, 0)`)
-        .call(
-            d3.axisLeft(yScale)
-                .ticks(6)
-                .tickSize(-plotWidth)
-                .tickFormat("")
-        );
-    
-    console.log(
-    "Regions in scatter data:",
-    [...new Set(data.map(d => d.region))]
-);
+      // X axis
+      const xAxis = d3.axisBottom(xScale).ticks(7).tickFormat(d3.format("~s"));
+      svg.select("#scatter-x-labels").attr("transform", `translate(0, ${margin.top + plotHeight})`).call(xAxis);
 
-console.log("Color map:", scatterRegionColors);
-    // Draw points
-    svg.select("#scatter-points")
+      // Y axis
+      const yAxis = d3.axisLeft(yScale).ticks(6).tickFormat(d3.format("~s"));
+      svg.select("#scatter-y-labels").attr("transform",`translate(${margin.left}, 0)`).call(yAxis);
+
+      // Horizontal grid lines
+      svg.select("#scatter-grid")
+          .attr("transform", `translate(${margin.left}, 0)`)
+          .call(d3.axisLeft(yScale).ticks(6).tickSize(-plotWidth).tickFormat(""));
+      
+      // Draw points
+      svg.select("#scatter-points")
         .selectAll("circle")
         .data(data, d => d.unitCode)
         .join("circle")
         .attr("cx", d => xScale(d.acres))
         .attr("cy", d => yScale(d.visits))
         .attr("r", 5)
-        .attr("fill", d =>
-            scatterRegionColors[d.region] || "#777"
-        )
-        .attr("opacity", 0.8);
+        .attr("fill", d =>scatterRegionColors[d.region] || "#777")
+        .attr("opacity", 0.8)
 
-    // Summary
-    svg.select("#scatter-summary")
-        .text(
-            `${selectedYear} annual recreation and non-recreation visits`
-        );
-}
+      .on("mouseover", function(event, d) {
+          // Make hovered point slightly larger
+          d3.select(this).attr("r", 7).attr("opacity", 1);
+          tooltip.style("visibility", "visible").html(`<strong>${d.parkName}</strong><br>Visits: ${d3.format(",")(d.visits)}`);
+      })
+
+      .on("mousemove", function(event) {tooltip.style("left", (event.pageX + 12) + "px").style("top", (event.pageY - 15) + "px");})
+      .on("mouseout", function() {d3.select(this).attr("r", 5).attr("opacity", 0.8);tooltip.style("visibility", "hidden");});
+    }
 
     Promise.all([
       fetch("./data/parks.csv").then(response => {

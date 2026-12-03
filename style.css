@@ -110,9 +110,9 @@
     .play-button:hover { border-color: #9faf9c; background: #f7f8f3; }
     .play-icon { font-size: 11px; }
     .range-note { color: #94968d; font-size: 9px; }
-    .trend-card, .scatter-card { margin-top: 18px; padding: 21px 24px 16px; border: 1px solid #e8e4da; border-radius: 7px; background: var(--white); box-shadow: 0 8px 26px #25382a0b; }
+    .trend-card{ margin-top: 18px; padding: 21px 24px 16px; border: 1px solid #e8e4da; border-radius: 7px; background: var(--white); box-shadow: 0 8px 26px #25382a0b; }
     .trend-header { display: flex; justify-content: space-between; align-items: end; gap: 16px; }
-    .trend-title, .scatter-title { margin: 0; font: 23px var(--serif); }
+    .trend-title { margin: 0; font: 23px var(--serif); }
     .trend-description, .scatter-description { margin: 6px 0 0; color: #858980; font-size: 10px; line-height: 1.5; }
     .trend-controls { display: flex; align-items: center; gap: 12px; }
     .trend-summary { color: #526b55; font: 13px var(--serif); white-space: nowrap; }
@@ -126,7 +126,8 @@
     .park-options { max-height: 230px; overflow-y: auto; }
     .park-option { display: flex; align-items: center; gap: 8px; padding: 5px 2px; color: #4d554c; font-size: 11px; cursor: pointer; }
     .park-option input { accent-color: #55785b; }
-    .attendance-chart, .scatter-chart { display: block; width: 100%; height: auto; margin-top: 10px; overflow: visible; }
+    .attendance-chart { display: block; width: 100%; height: auto; margin-top: 10px; overflow: visible; }
+    .scatter-chart { display: block; width: 100%; height: auto; margin-top: 10px; overflow: visible; }
     .chart-gridline { stroke: #eceae2; stroke-width: 1; }
     .chart-axis-label { fill: #858980; font: 10px "Segoe UI", sans-serif; }
     .chart-empty-message { fill: #858980; font: 12px "Segoe UI", sans-serif; }
@@ -138,10 +139,10 @@
     .chart-legend-item { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border: 1px solid #eeece4; border-radius: 3px; color: #5f665c; font-size: 9px; }
     .chart-legend-line { width: 15px; height: 2px; flex: none; }
     .chart-legend-remove { margin-left: 2px; border: 0; background: transparent; color: #92958b; font-size: 12px; line-height: 1; }
-    .heatmap-card { margin-top: 18px; overflow: hidden; border: 1px solid #e8e4da; border-radius: 7px; background: var(--white); box-shadow: 0 8px 26px #25382a0b; }
+    .heatmap-card, .scatter-card { margin-top: 18px; overflow: hidden; border: 1px solid #e8e4da; border-radius: 7px; background: var(--white); box-shadow: 0 8px 26px #25382a0b; }
     .heatmap-header, .scatter-header { padding: 21px 24px 16px; display: flex; justify-content: space-between; align-items: end; gap: 20px; }
-    .heatmap-eyebrow { margin: 0 0 7px; color: #75826f; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; }
-    .heatmap-title { margin: 0; font: 26px var(--serif); }
+    .heatmap-eyebrow, .scatter-eyebrow { margin: 0 0 7px; color: #75826f; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; }
+    .heatmap-title, .scatter-title { margin: 0; font: 26px var(--serif); }
     .heatmap-description { max-width: 600px; margin: 7px 0 0; color: #7e8379; font-size: 11px; line-height: 1.5; }
     .heatmap-year-control, .scatter-year-control { display: grid; gap: 5px; flex: none; color: #7d8277; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
     .heatmap-year-control select, .scatter-year-control select { min-width: 112px; padding: 8px 28px 8px 10px; border: 1px solid #dfe3d8; border-radius: 3px; background: #fffefa; color: #344a39; font-size: 13px; letter-spacing: normal; }
@@ -150,6 +151,7 @@
     .heatmap-key span:first-child { margin-right: 2px; }
     .heatmap-swatch { width: 18px; height: 11px; border-radius: 2px; }
     .scatter-swatch { width: 18px; height: 11px; border-radius: 2px; }
+    .scatter-tooltip {position: absolute; visibility: hidden; background: white; border: 1px solid #aaa; border-radius: 5px; padding: 8px 10px; font-size: 12px; pointer-events: none; z-index: 1000;}
     .heatmap-key-note { margin-left: auto; }
     .heatmap-scroll { max-height: 620px; overflow: auto; }
     .heatmap-table { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
