@@ -85,48 +85,7 @@
       </div>
     </section>
 
-    <section class="trend-card" aria-labelledby="trend-title">
-      <header class="trend-header">
-        <div>
-          <h2 class="trend-title" id="trend-title">Park attendance over time</h2>
-          <p class="trend-description">Each line represents a park's annual recreation visits. Choose parks to compare; the highlighted year follows the timeline. The vertical scale adjusts to your selection.</p>
-        </div>
-        <div class="trend-controls">
-          <div class="trend-summary" id="trend-summary" aria-live="polite">—</div>
-          <details class="park-picker">
-            <summary id="chart-park-count">Choose parks</summary>
-            <div class="park-picker-panel">
-              <label class="park-search" for="chart-park-search">
-                <span class="sr-only">Search parks</span>
-                <input id="chart-park-search" type="search" placeholder="Search parks">
-              </label>
-              <div class="park-options" id="chart-park-options" role="group" aria-label="Parks to compare"></div>
-            </div>
-          </details>
-        </div>
-      </header>
-      <svg class="attendance-chart" id="attendance-chart" viewBox="0 0 900 290" role="group" aria-labelledby="chart-accessible-title chart-accessible-description">
-        <title id="chart-accessible-title">Annual attendance by national park</title>
-        <desc id="chart-accessible-description">Each colored line shows annual recreation visits for one selected park from 1979 through 2025. The highlighted year follows the timeline.</desc>
-        <g id="chart-grid"></g>
-        <line id="chart-selected-year" class="chart-selected-year" y1="20" y2="245"></line>
-        <text id="chart-empty-message" class="chart-empty-message" x="450" y="145" text-anchor="middle" style="display:none">Choose parks above to display attendance.</text>
-        <g id="chart-lines"></g>
-        <g id="chart-x-labels"></g>
-        <g id="chart-y-labels"></g>
-        <g id="chart-points"></g>
-      </svg>
-      <div class="chart-legend" id="chart-legend" aria-label="Selected park lines"></div>
-    </section>
 
-    <section class="text-card" aria-labelledby="text-title">
-      <p>Scanning through the parks in the line chart, you may notice there are some parks that are actually less popular now than in 1979.
-        <br> These are: Black Canyon of the Gunnison, Carlsbad, King's Canyon, Mammoth Cave, Mesa Verde, North Cascades, Petrified Forest, and Virgin Islands.
-      </p>
-      <p>Most of these can be explained by a small drop during the COVID lockdown that hasn't quite recovered yet, but for two others, there is a different story.</p>
-      <p>Mammoth Cave and the North Cascades faced noticable drops in 2006 and 1991 respectively. This was due to policy changes in how visits were counted, now ommitting visit data from surrounding areas. Real traffic in and around these parks remained mostly the same.</p>
-      <p>But overall, attendance in the parks has increased over the years to a statistically significant degree.</p>
-    </section>
 
     <section class="bar-card" aria-labelledby="bar-title">
       <header class="bar-header">
@@ -135,47 +94,6 @@
         <p class="heatmap-description">Compare recreation visits and visitor-hours across years. Choose a park here or on the map; the gold outline marks the timeline year when it appears in your comparison.</p>
       </header>
       <div id="bar-chart"></div>
-    </section>
-
-    <section class="heatmap-card" aria-labelledby="heatmap-title">
-      <header class="heatmap-header">
-        <div>
-          <p class="heatmap-eyebrow">The year in seasons</p>
-          <h2 class="heatmap-title" id="heatmap-title">When the parks come alive</h2>
-          <p class="heatmap-description">Compare monthly recreation visits across parks. Select a year to reveal each park's seasonal rhythm.</p>
-        </div>
-        <label class="heatmap-year-control" for="heatmap-year">
-          <span>Heatmap year</span>
-          <select id="heatmap-year" aria-label="Heatmap year"></select>
-        </label>
-      </header>
-      <div class="heatmap-key" aria-label="Heatmap color scale">
-        <span>Fewer visits</span>
-        <span class="heatmap-swatch" style="background:#f1efe6"></span>
-        <span class="heatmap-swatch" style="background:#d8e2d2"></span>
-        <span class="heatmap-swatch" style="background:#a9c5a5"></span>
-        <span class="heatmap-swatch" style="background:#6f9c79"></span>
-        <span class="heatmap-swatch" style="background:#315f49"></span>
-        <span>More visits</span>
-        <span class="heatmap-key-note" id="heatmap-summary">Monthly recreation visits · hover a cell for its total</span>
-      </div>
-      <div class="heatmap-scroll" tabindex="0" aria-label="Scrollable park-by-month visitation heatmap">
-        <table class="heatmap-table">
-          <thead>
-            <tr id="heatmap-head">
-              <th class="park-column" scope="col">National park</th>
-              <th scope="col">Jan</th><th scope="col">Feb</th><th scope="col">Mar</th>
-              <th scope="col">Apr</th><th scope="col">May</th><th scope="col">Jun</th>
-              <th scope="col">Jul</th><th scope="col">Aug</th><th scope="col">Sep</th>
-              <th scope="col">Oct</th><th scope="col">Nov</th><th scope="col">Dec</th>
-              <th class="total-column" scope="col">Year total</th>
-            </tr>
-          </thead>
-          <tbody id="heatmap-body">
-            <tr><td colspan="14" class="heatmap-cell no-data">Loading monthly park visits…</td></tr>
-          </tbody>
-        </table>
-      </div>
     </section>
 
     <section class="scatter-card" aria-labelledby="scatter-title">
@@ -235,6 +153,15 @@
 
     <div id="line-chart-controls"></div>
     <div id="line-chart"></div>
+    </section>
+
+    <section class="text-card" aria-labelledby="text-title">
+      <p>Scanning through the parks in the line chart, you may notice there are some parks that are actually less popular now than in 1979.
+        <br> These are: Black Canyon of the Gunnison, Carlsbad, King's Canyon, Mammoth Cave, Mesa Verde, North Cascades, Petrified Forest, and Virgin Islands.
+      </p>
+      <p>Most of these can be explained by a small drop during the COVID lockdown that hasn't quite recovered yet, but for two others, there is a different story.</p>
+      <p>Mammoth Cave and the North Cascades faced noticable drops in 2006 and 1991 respectively. This was due to policy changes in how visits were counted, now ommitting visit data from surrounding areas. Real traffic in and around these parks remained mostly the same.</p>
+      <p>But overall, attendance in the parks has increased over the years to a statistically significant degree.</p>
     </section>
 
     <section class="chart-section" aria-labelledby="seasonal-title">
