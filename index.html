@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#172c25">
-  <title>Park Pulse — A living map of America's wild places</title>
+  <title>Park Visitations</title>
   <meta name="description" content="Explore national park visitation from 1979 to 2025 with an interactive map, annual attendance chart, and seasonal heatmap.">
   <link rel="preconnect" href="https://unpkg.com">
   <script src="https://d3js.org/d3.v7.min.js"></script>
@@ -14,20 +14,20 @@
 </head>
 <body>
   <header class="masthead">
-    <a class="brand" href="#" aria-label="Park Pulse home">
+    <a class="brand" aria-label="Park Pulse home">
       <span class="brand-mark" aria-hidden="true">P</span>
-      <span class="brand-name">Park Pulse</span>
+      <span class="brand-name">Patterns in the Parks</span>
     </a>
-    <span class="nav-note">A story of America's wild places</span>
+    <span class="nav-note">Why we visit America's National Parks</span>
   </header>
 
   <main>
     <section class="intro" aria-labelledby="page-title">
       <div>
-        <p class="eyebrow">The changing rhythm of our parks · 1979—2025</p>
-        <h1 id="page-title">A nation in motion.<br><em>Wild places, changing times.</em></h1>
+        <p class="eyebrow">A study on park popularity over time · 1979—2025</p>
+        <h1 id="page-title">America's National Parks:<br><em>What makes some more beloved than others?</em></h1>
       </div>
-      <p class="intro-copy">Every circle holds a story. Follow the years to see how visits to America's national parks have ebbed, surged, and found their way back.</p>
+      <p class="intro-copy">Each circle holds decades of American history. Follow the timeline to see how visits to America's national parks have changed from population density, pandemics and more.</p>
     </section>
 
     <section class="workspace" aria-label="Explore park visitation">
@@ -119,6 +119,15 @@
       <div class="chart-legend" id="chart-legend" aria-label="Selected park lines"></div>
     </section>
 
+    <section class="text-card" aria-labelledby="text-title">
+      <p>Scanning through the parks in the line chart, you may notice there are some parks that are actually less popular now than in 1979.
+        <br> These are: Black Canyon of the Gunnison, Carlsbad, King's Canyon, Mammoth Cave, Mesa Verde, North Cascades, Petrified Forest, and Virgin Islands.
+      </p>
+      <p>Most of these can be explained by a small drop during the COVID lockdown that hasn't quite recovered yet, but for two others, there is a different story.</p>
+      <p>Mammoth Cave and the North Cascades faced noticable drops in 2006 and 1991 respectively. This was due to policy changes in how visits were counted, now ommitting visit data from surrounding areas. Real traffic in and around these parks remained mostly the same.</p>
+      <p>But overall, attendance in the parks has increased over the years to a statistically significant degree.</p>
+    </section>
+
     <section class="bar-card" aria-labelledby="bar-title">
       <header class="bar-header">
         <p class="heatmap-eyebrow">Visits and time in the park</p>
@@ -172,11 +181,10 @@
     <section class="scatter-card" aria-labelledby="scatter-title">
       <header class="scatter-header">
         <div>
-          <p class="scatter-eyebrow">FIXME description here</p>
-          <h2 class="scatter-title" id="scatter-title">Comparing size, visitation and region (working title)</h2>
-          <p class="scatter-description">FIXME description here</p>
+          <p class="scatter-eyebrow">Land-Visitation Comparison</p>
+          <h2 class="scatter-title" id="scatter-title">Do bigger parks mean more visitors?</h2>
+          <p class="scatter-description">Find how location affects each park's visitation rate.</p>
         </div>
-       
         <label class="scatter-year-control" for="scatter-year">
           <span>Scatterplot year</span>
           <select id="scatter-year" aria-label="Scatterplot year"></select>
@@ -206,6 +214,13 @@
           <g id="scatter-y-labels"></g>
           <g id="scatter-points"></g>
       </svg>
+    </section>
+    <section class="text-card" aria-labelledby="text-title">
+      <p>Most parks are about 0.5M acres or less with anywhere between 200k-800k visitors annually. One might expect the others to follow a trend correlating large park size with high visits... right?</p>
+      <p>The data shows almost the opposite. The largest parks have some of the lowest visitation rates on the chart! This is because large parks are created in remote places, like the far north mainland, Alaska, or the hot deserts of the Southwest.</p>
+      <p>The most-visited parks' popularity can be explained by their close proximity to one another. For example, the Intermountain region holds chains of parks that people visit one after the other, all in one long trip. High visitation in the Intermountain 
+        region can be explained by low nearby population and easy accessibility; they contain new landscapes most Americans have never seen but are easy to reach and have relatively temperate weather.</p>
+
     </section>
 
     <section class="chart-section" aria-labelledby="historical-title">
