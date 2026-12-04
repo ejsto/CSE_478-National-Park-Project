@@ -1,17 +1,21 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#172c25">
   <title>Park Visitations</title>
-  <meta name="description" content="Explore national park visitation from 1979 to 2025 with an interactive map, annual attendance chart, and seasonal heatmap.">
+  <meta name="description"
+    content="Explore national park visitation from 1979 to 2025 with an interactive map, annual attendance chart, and seasonal heatmap.">
   <link rel="preconnect" href="https://unpkg.com">
   <script src="https://d3js.org/d3.v7.min.js"></script>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="visitation.css" />
 </head>
+
 <body>
   <header class="masthead">
     <a class="brand" aria-label="Park Pulse home">
@@ -27,13 +31,15 @@
         <p class="eyebrow">A study on park popularity over time · 1979—2025</p>
         <h1 id="page-title">America's National Parks:<br><em>What makes some more beloved than others?</em></h1>
       </div>
-      <p class="intro-copy">Each circle holds decades of American history. Follow the timeline to see how visits to America's national parks have changed from population density, pandemics and more.</p>
+      <p class="intro-copy">Each circle holds decades of American history. Follow the timeline to see how visits to
+        America's national parks have changed from population density, pandemics and more.</p>
     </section>
 
     <section class="workspace" aria-label="Explore park visitation">
       <div class="map-card">
         <div class="map-topline">
-          <div class="map-heading"><span class="live-dot" aria-hidden="true"></span><strong>Across the map</strong><span>U.S. national parks</span></div>
+          <div class="map-heading"><span class="live-dot" aria-hidden="true"></span><strong>Across the
+              map</strong><span>U.S. national parks</span></div>
           <div class="map-total">All parks · <strong id="total-visits">Loading…</strong></div>
         </div>
         <div id="map" role="application" aria-label="Interactive map of national park attendance">
@@ -60,7 +66,9 @@
             <div class="stat-change" id="change-caption">across reporting parks</div>
           </div>
         </div>
-        <div class="ranking-head"><h2>Most visited</h2><span id="ranking-year">Top five</span></div>
+        <div class="ranking-head">
+          <h2>Most visited</h2><span id="ranking-year">Top five</span>
+        </div>
         <ol class="ranking" id="ranking" aria-label="Most visited parks"></ol>
         <div class="selection" aria-live="polite">
           <div class="selection-label">Park spotlight</div>
@@ -77,25 +85,33 @@
       </div>
       <div class="slider-wrap">
         <input id="year-slider" type="range" min="0" max="1" value="0" step="1" aria-label="Year">
-        <div class="year-ticks" aria-hidden="true"><span id="first-year">1979</span><span id="middle-year">2002</span><span id="last-year">2025</span></div>
+        <div class="year-ticks" aria-hidden="true"><span id="first-year">1979</span><span
+            id="middle-year">2002</span><span id="last-year">2025</span></div>
       </div>
       <div class="timeline-actions">
-        <button class="play-button" id="play-button" type="button" aria-label="Play year animation"><span class="play-icon" aria-hidden="true">▶</span><span>Play timeline</span></button>
+        <button class="play-button" id="play-button" type="button" aria-label="Play year animation"><span
+            class="play-icon" aria-hidden="true">▶</span><span>Play timeline</span></button>
         <span class="range-note">Annual recreation visits · National Park Service data</span>
       </div>
     </section>
-
+    <section class="text-card" aria-labelledby="text-title">
+      fill with info on the timeline and map and what it shows. This is a placeholder for now.
+    </section>
 
 
     <section class="bar-card" aria-labelledby="bar-title">
       <header class="bar-header">
         <p class="heatmap-eyebrow">Visits and time in the park</p>
         <h2 class="trend-title" id="bar-title">A closer look at one park</h2>
-        <p class="heatmap-description">Compare recreation visits and visitor-hours across years. Choose a park here or on the map; the gold outline marks the timeline year when it appears in your comparison.</p>
+        <p class="heatmap-description">Compare recreation visits and visitor-hours across years. Choose a park here or
+          on the map; the gold outline marks the timeline year when it appears in your comparison.</p>
       </header>
       <div id="bar-chart"></div>
     </section>
+    <section class="text-card" aria-labelledby="text-title">
+      Fill with text about the bar chart and what it shows. This is a placeholder for now.
 
+    </section>
     <section class="scatter-card" aria-labelledby="scatter-title">
       <header class="scatter-header">
         <div>
@@ -121,73 +137,94 @@
         <span style="color: #2e6b96">Pacific West</span>
         <span class="scatter-swatch" style="background:#48360d"></span>
         <span style="color: #48360d">Alaska</span>
-        <span class="heatmap-key-note" id="heatmap-summary">Annual recreational and non-recreational visits with region and park area</span>
+        <span class="heatmap-key-note" id="heatmap-summary">Annual recreational and non-recreational visits with region
+          and park area</span>
       </div>
-        <svg class="scatter-chart" id="scatter-chart" viewBox="0 0 1100 470" role="group" aria-labelledby="scatter-accessible-title scatter-accessible-description">
-          <text x="570" y="445" text-anchor="middle" style="font-family: Georgia, serif;"class="scatter-axis-title">Park Area (Acres)</text>
-          <text transform="rotate(-90)"x="-200" y="35"text-anchor="middle"style="font-family: Georgia, serif;"class="scatter-axis-title">Annual Visits</text>
-          <g id="scatter-grid"></g>
-          <text id="scatter-empty-message" class="scatter-empty-message" x="450" y="145" text-anchor="middle" style="display:none">Choose year above to display scatter plot.</text>
-          <g id="scatter-x-labels"></g>
-          <g id="scatter-y-labels"></g>
-          <g id="scatter-points"></g>
+      <svg class="scatter-chart" id="scatter-chart" viewBox="0 0 1100 470" role="group"
+        aria-labelledby="scatter-accessible-title scatter-accessible-description">
+        <text x="570" y="445" text-anchor="middle" style="font-family: Georgia, serif;" class="scatter-axis-title">Park
+          Area (Acres)</text>
+        <text transform="rotate(-90)" x="-200" y="35" text-anchor="middle" style="font-family: Georgia, serif;"
+          class="scatter-axis-title">Annual Visits</text>
+        <g id="scatter-grid"></g>
+        <text id="scatter-empty-message" class="scatter-empty-message" x="450" y="145" text-anchor="middle"
+          style="display:none">Choose year above to display scatter plot.</text>
+        <g id="scatter-x-labels"></g>
+        <g id="scatter-y-labels"></g>
+        <g id="scatter-points"></g>
       </svg>
     </section>
     <section class="text-card" aria-labelledby="text-title">
-      <p>Most parks are about 0.5M acres or less with anywhere between 200k-800k visitors annually. One might expect the others to follow a trend correlating large park size with high visits... right?</p>
-      <p>The data shows almost the opposite. The largest parks have some of the lowest visitation rates on the chart! This is because large parks are created in remote places, like the far north mainland, Alaska, or the hot deserts of the Southwest.</p>
-      <p>The most-visited parks' popularity can be explained by their close proximity to one another. For example, the Intermountain region holds chains of parks that people visit one after the other, all in one long trip. High visitation in the Intermountain 
-        region can be explained by low nearby population and easy accessibility; they contain new landscapes most Americans have never seen but are easy to reach and have relatively temperate weather.</p>
+      <p>Most parks are about 0.5M acres or less with anywhere between 200k-800k visitors annually. One might expect the
+        others to follow a trend correlating large park size with high visits... right?</p>
+      <p>The data shows almost the opposite. The largest parks have some of the lowest visitation rates on the chart!
+        This is because large parks are created in remote places, like the far north mainland, Alaska, or the hot
+        deserts of the Southwest.</p>
+      <p>The most-visited parks' popularity can be explained by their close proximity to one another. For example, the
+        Intermountain region holds chains of parks that people visit one after the other, all in one long trip. High
+        visitation in the Intermountain
+        region can be explained by low nearby population and easy accessibility; they contain new landscapes most
+        Americans have never seen but are easy to reach and have relatively temperate weather.</p>
 
     </section>
 
     <section class="chart-section" aria-labelledby="historical-title">
-    <div class="exploration-header">
+      <div class="exploration-header">
         <p class="eyebrow">Historical visitation</p>
         <h2 id="historical-title">A growing appreciation for the outdoors</h2>
         <p>
-            Compare annual recreation visits across national
-            parks and explore changes over a custom time range.
+          Compare annual recreation visits across national
+          parks and explore changes over a custom time range.
         </p>
-    </div>
+      </div>
 
-    <div id="line-chart-controls"></div>
-    <div id="line-chart"></div>
+      <div id="line-chart-controls"></div>
+      <div id="line-chart"></div>
     </section>
 
     <section class="text-card" aria-labelledby="text-title">
-      <p>Scanning through the parks in the line chart, you may notice there are some parks that are actually less popular now than in 1979.
-        <br> These are: Black Canyon of the Gunnison, Carlsbad, King's Canyon, Mammoth Cave, Mesa Verde, North Cascades, Petrified Forest, and Virgin Islands.
+      <p>Scanning through the parks in the line chart, you may notice there are some parks that are actually less
+        popular now than in 1979.
+        <br> These are: Black Canyon of the Gunnison, Carlsbad, King's Canyon, Mammoth Cave, Mesa Verde, North Cascades,
+        Petrified Forest, and Virgin Islands.
       </p>
-      <p>Most of these can be explained by a small drop during the COVID lockdown that hasn't quite recovered yet, but for two others, there is a different story.</p>
-      <p>Mammoth Cave and the North Cascades faced noticable drops in 2006 and 1991 respectively. This was due to policy changes in how visits were counted, now ommitting visit data from surrounding areas. Real traffic in and around these parks remained mostly the same.</p>
+      <p>Most of these can be explained by a small drop during the COVID lockdown that hasn't quite recovered yet, but
+        for two others, there is a different story.</p>
+      <p>Mammoth Cave and the North Cascades faced noticable drops in 2006 and 1991 respectively. This was due to policy
+        changes in how visits were counted, now ommitting visit data from surrounding areas. Real traffic in and around
+        these parks remained mostly the same.</p>
       <p>But overall, attendance in the parks has increased over the years to a statistically significant degree.</p>
     </section>
 
     <section class="chart-section" aria-labelledby="seasonal-title">
-    <div class="exploration-header">
+      <div class="exploration-header">
         <p class="eyebrow">Seasonal visitation</p>
         <h2 id="seasonal-title">Every park has its season</h2>
         <p>
-            Discover when parks are most popular and compare
-            monthly visitation patterns across the country.
+          Discover when parks are most popular and compare
+          monthly visitation patterns across the country.
         </p>
-    </div>
+      </div>
 
-    <div id="heatmap-controls"></div>
-    <div id="heatmap"></div>
+      <div id="heatmap-controls"></div>
+      <div id="heatmap"></div>
     </section>
-
+    <section class="text-card" aria-labelledby="text-title">
+      this section will contain text about the heatmap and what it shows. This is a placeholder for now.
+    </section>
     <footer class="story-note">
-      <span><strong>About this story.</strong> Map circles compare annual visits; heatmap colors compare monthly visits within the selected year using a logarithmic scale. Parks or months without a report are shown as missing.</span>
+      <span><strong>About this story.</strong> This interactive visualization allows users to explore the historical and
+        seasonal visitation patterns of national parks across the United States.</span>
       <span>Source: National Park Service · Annual visitation</span>
     </footer>
   </main>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="barChart.js"></script>
   <script src="nationalparks.js"></script>
   <script src="lineChart.js"></script>
   <script src="heatmap.js"></script>
 </body>
+
 </html>
