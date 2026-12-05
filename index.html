@@ -40,8 +40,9 @@
       <p class="intro-copy">Each circle holds decades of American history. Follow the timeline to see how visits to
         America's national parks have changed from population density, pandemics and more.</p>
     </section>
+    <hr>
 
-    <section class="story-chapter"><p class="eyebrow">01 / LOCATION</p><h2>Where do the visits go?</h2><p>Start with the national picture, then follow one park through the rest of the story.</p></section>
+    <section class="story-chapter"><p class="eyebrow">01 / LOCATION</p><h2>Where do the visits go?</h2><p>Start with the big picture, then discover what is creating patterns in the data.</p></section>
 <section class="workspace" aria-label="Explore park visitation">
       <div class="map-card">
         <div class="map-topline">
@@ -106,27 +107,16 @@
 </section>
 
 
-    <section class="story-chapter"><p class="eyebrow">02 / ONE PARK, TWO MEASURES</p><h2>What can a visit count leave out?</h2><p>Explore selected years for one park. Recreation visits count entries; visitor-hours describe accumulated recreation time.</p></section>
+    <section class="story-chapter"><p class="eyebrow">02 / CASE-STUDY EACH PARK</p><h2>What can a visit count leave out?</h2><p>Explore selected years for one park. Recreation visits count entries; visitor-hours describe accumulated recreation time.</p></section>
 <section class="bar-card" aria-labelledby="bar-title">
-      <header class="bar-header">
-        <p class="heatmap-eyebrow">Visits and time in the park</p>
-        <h2 class="trend-title" id="bar-title">A closer look at one park</h2>
-        <p class="heatmap-description">Compare recreation visits and visitor-hours across years. Choose a park here or
-          on the map; the gold outline marks the timeline year when it appears in your comparison.</p>
-      </header>
       <div id="bar-chart"></div>
     </section>
     <section class="text-card" aria-labelledby="text-title">
 <p><strong>A closer look: Grand Canyon.</strong> In 2025, Grand Canyon recorded about 4.43 million recreation visits and 69.02 million visitor-hours. Its visit count was about 19.7% below 2015. Popularity can change in both directions, and a visit count tells a different part of the story from accumulated time in the park.</p><p>Visits are entries, not unique people. Visitor-hours and visit counts use different units; they should not be added together. Choose Grand Canyon above to explore this example, or select a different park for comparison.</p>
 </section>
-    <section class="story-chapter"><p class="eyebrow">03 / SIZE AND LOCATION</p><h2>Does more land mean more visits?</h2><p>Compare acreage and annual visitation across parks, with color identifying region. Look for patterns and exceptions before reading the interpretation below.</p></section>
-<section class="scatter-card" aria-labelledby="scatter-title">
+    <section class="story-chapter"><p class="eyebrow">03 / SIZE AND LOCATION</p><h2>Does more land mean more visits?</h2><p>Compare acreage and annual visitation across parks, with color identifying region.</p></section>
+    <section class="scatter-card" aria-labelledby="scatter-title">
       <header class="scatter-header">
-        <div>
-          <p class="scatter-eyebrow">Land-Visitation Comparison</p>
-          <h2 class="scatter-title" id="scatter-title">Do bigger parks mean more visitors?</h2>
-          <p class="scatter-description">Find how location affects each park's visitation rate.</p>
-        </div>
         <label class="scatter-year-control" for="scatter-year">
           <span>Scatterplot year</span>
           <select id="scatter-year" aria-label="Scatterplot year"></select>
@@ -145,7 +135,7 @@
         <span style="color: #2e6b96">Pacific West</span>
         <span class="scatter-swatch" style="background:#48360d"></span>
         <span style="color: #48360d">Alaska</span>
-        <span class="heatmap-key-note" id="heatmap-summary">Annual recreational and non-recreational visits with region
+        <span class="scatter-key-note" id="scatter-summary">Annual recreational and non-recreational visits with region
           and park area</span>
       </div>
       <svg class="scatter-chart" id="scatter-chart" viewBox="0 0 1100 470" role="group"
@@ -165,7 +155,7 @@
     <section class="text-card" aria-labelledby="text-title">
       <p>Most parks are about 0.5M acres or less with anywhere between 200k-800k visitors annually. One might expect the
         others to follow a trend correlating large park size with high visits... right?</p>
-      <p>The data shows almost the opposite. The largest parks have some of the lowest visitation rates on the chart!
+      <p>The data shows almost the opposite. <strong>The largest parks have some of the lowest visitation rates on the chart!</strong>
         This is because large parks are created in remote places, like the far north mainland, Alaska, or the hot
         deserts of the Southwest.</p>
       <p>The most-visited parks' popularity can be explained by their close proximity to one another. For example, the
@@ -179,21 +169,15 @@
     <section class="story-chapter"><p class="eyebrow">04 / CHANGE OVER TIME</p><h2>How has the pattern changed?</h2><p>Follow several parks across the same period. The long view makes rises and declines easier to compare.</p></section>
 <section class="chart-section" aria-labelledby="historical-title">
       <div class="exploration-header">
-        <p class="eyebrow">Historical visitation</p>
-        <h2 id="historical-title">A growing appreciation for the outdoors</h2>
-        <p>
-          Compare annual recreation visits across national
-          parks and explore changes over a custom time range.
-        </p>
+        <div id="line-chart-controls"></div>
+        <div id="line-chart"></div>
       </div>
 
-      <div id="line-chart-controls"></div>
-      <div id="line-chart"></div>
     </section>
 
     <section class="text-card" aria-labelledby="text-title">
-      <p>Scanning through the parks in the line chart, you may notice there are some parks that are actually less
-        popular now than in 1979.
+      <p>Scanning through the parks in the line chart, you may notice there are some parks that are actually <strong>less
+        popular now than in 1979.</strong>
         <br> These are: Black Canyon of the Gunnison, Carlsbad, King's Canyon, Mammoth Cave, Mesa Verde, North Cascades,
         Petrified Forest, and Virgin Islands.
       </p>
@@ -202,22 +186,16 @@
       <p>Mammoth Cave and the North Cascades faced noticable drops in 2006 and 1991 respectively. This was due to policy
         changes in how visits were counted, now ommitting visit data from surrounding areas. Real traffic in and around
         these parks remained mostly the same.</p>
-      <p>But overall, attendance in the parks has increased over the years to a statistically significant degree.</p>
+      <p>But, overall attendance in National Parks has increased over the years to a statistically significant degree.</p>
     </section>
 
     <section class="story-chapter"><p class="eyebrow">05 / SEASONALITY</p><h2>When do those visits happen?</h2><p>Now look inside a year. A similar annual total can conceal very different monthly patterns.</p></section>
-<section class="chart-section" aria-labelledby="seasonal-title">
+    <section class="chart-section" aria-labelledby="seasonal-title">
       <div class="exploration-header">
-        <p class="eyebrow">Seasonal visitation</p>
-        <h2 id="seasonal-title">Every park has its season</h2>
-        <p>
-          Discover when parks are most popular and compare
-          monthly visitation patterns across the country.
-        </p>
+        <div id="heatmap-controls"></div>
+        <div id="heatmap"></div>
       </div>
 
-      <div id="heatmap-controls"></div>
-      <div id="heatmap"></div>
     </section>
     <section class="text-card" aria-labelledby="text-title">
 <p><strong>A year is made of different seasons.</strong> Annual totals hide the months when visits concentrate. Use the heatmap to compare those patterns: total visits shows volume, while “% of annual visits” shows how each park's visits are distributed through the year.</p><p>Try comparing a desert park with a mountain park. Change the year, sort order, or number of parks, then hover over a cell for its exact value. Missing reports are different from zero visits.</p>

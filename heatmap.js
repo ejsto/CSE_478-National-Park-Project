@@ -399,12 +399,12 @@ Promise.all([
                     )
             );
 
-        legendContainer.append("div")
+        /*legendContainer.append("div")
             .attr("class", "missing-data-key")
             .html(`
                 <span class="missing-data-swatch"></span>
                 Data unavailable
-            `);
+            `);*/
 
         legendContainer.append("p")
             .attr("class", "heatmap-note")

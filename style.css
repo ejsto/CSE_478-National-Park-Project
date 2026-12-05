@@ -139,31 +139,16 @@
     .chart-legend-item { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border: 1px solid #eeece4; border-radius: 3px; color: #5f665c; font-size: 9px; }
     .chart-legend-line { width: 15px; height: 2px; flex: none; }
     .chart-legend-remove { margin-left: 2px; border: 0; background: transparent; color: #92958b; font-size: 12px; line-height: 1; }
-    .heatmap-card, .scatter-card { margin-top: 18px; overflow: hidden; border: 1px solid #e8e4da; border-radius: 7px; background: var(--white); box-shadow: 0 8px 26px #25382a0b; }
-    .heatmap-header, .scatter-header { padding: 21px 24px 16px; display: flex; justify-content: space-between; align-items: end; gap: 20px; }
-    .heatmap-eyebrow, .scatter-eyebrow { margin: 0 0 7px; color: #75826f; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; }
-    .heatmap-title, .scatter-title { margin: 0; font: 26px var(--serif); }
-    .heatmap-description { max-width: 600px; margin: 7px 0 0; color: #7e8379; font-size: 11px; line-height: 1.5; }
-    .heatmap-year-control, .scatter-year-control { display: grid; gap: 5px; flex: none; color: #7d8277; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
-    .heatmap-year-control select, .scatter-year-control select { min-width: 112px; padding: 8px 28px 8px 10px; border: 1px solid #dfe3d8; border-radius: 3px; background: #fffefa; color: #344a39; font-size: 13px; letter-spacing: normal; }
-    .heatmap-key { padding: 10px 24px; display: flex; align-items: center; gap: 7px; border-top: 1px solid #f0eee7; border-bottom: 1px solid #e8e5dc; color: #858980; font-size: 9px; }
+    .scatter-card { margin-top: 18px; overflow: hidden; border: 1px solid #e8e4da; border-radius: 7px; background: var(--white); box-shadow: 0 8px 26px #25382a0b; }
+    .scatter-header { padding: 21px 24px 16px; display: flex; justify-content: space-between; align-items: end; gap: 20px; }
+    .scatter-eyebrow { margin: 0 0 7px; color: #75826f; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; }
+    .scatter-title { margin: 0; font: 26px var(--serif); }
+    .scatter-year-control { display: grid; gap: 5px; flex: none; color: #7d8277; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+    .scatter-year-control select { min-width: 1300px; padding: 8px 28px 8px 10px; border: 1px solid #dfe3d8; border-radius: 3px; background: #fffefa; color: #344a39; font-size: 13px; letter-spacing: normal; }
     .scatter-key { padding: 10px 10px; display: flex; align-items: center; gap: 5px; border-top: 1px solid #f0eee7; border-bottom: 1px solid #e8e5dc; color: #858980; font-size: 9px; }
-    .heatmap-key span:first-child { margin-right: 2px; }
-    .heatmap-swatch { width: 18px; height: 11px; border-radius: 2px; }
+    .scatter-key-note { margin-left: auto; }
     .scatter-swatch { width: 18px; height: 11px; border-radius: 2px; }
     .scatter-tooltip {position: absolute; visibility: hidden; background: white; border: 1px solid #aaa; border-radius: 5px; padding: 8px 10px; font-size: 12px; pointer-events: none; z-index: 1000;}
-    .heatmap-key-note { margin-left: auto; }
-    .heatmap-scroll { max-height: 620px; overflow: auto; }
-    .heatmap-table { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
-    .heatmap-table th, .heatmap-table td { height: 34px; padding: 4px 5px; border-bottom: 1px solid #efede6; text-align: center; }
-    .heatmap-table thead th { position: sticky; top: 0; z-index: 2; background: #f8f7f2; color: #73796f; font-size: 9px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
-    .heatmap-table .park-column { position: sticky; left: 0; z-index: 1; width: 205px; padding-left: 18px; background: var(--white); text-align: left; }
-    .heatmap-table thead .park-column { z-index: 3; background: #f8f7f2; }
-    .heatmap-table .total-column { width: 85px; padding-right: 18px; text-align: right; }
-    .heatmap-table tbody th { color: #414a42; font-size: 10px; font-weight: 500; }
-    .heatmap-cell { min-width: 28px; }
-    .heatmap-cell.no-data { color: #b6b5ab; font-size: 10px; }
-    .heatmap-table tbody tr:hover .park-column { background: #f7f8f3; }
     .text-card { margin-top: 18px; overflow: hidden; border: 1px solid #e8e4da; border-radius: 7px; background: #a9c5a5; box-shadow: 0 8px 26px #25382a0b; font-family: Georgia, serif; padding: 5px 100px 5px; text-align: center;  fill: var(--forest); line-height: 1.5;}
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     .story-note { margin: 32px 3px 0; padding-top: 19px; border-top: 1px solid #e4e1d8; display: flex; justify-content: space-between; gap: 30px; color: #878b80; font: 12px/1.6 var(--serif); }
